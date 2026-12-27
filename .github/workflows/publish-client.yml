@@ -1,39 +1,79 @@
-name: Verify and import browser client
-on:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/publish-client.yml']
+name: Browser client tests
+on: [push, pull_request, workflow_dispatch]
 permissions:
-  contents: write
+  contents: read
 jobs:
-  import:
-    if: github.repository == 'sqoshit/osu-ultimate-components' && github.actor == 'sqoshit'
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Check Match Cost, four PP modes and replay calculations
+        run: node test.mjs
+      - name: Build Chrome and Firefox, validate manifests, WASM, audio and ZIP contents
+        run: |
+          node tools/build.mjs
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+      - name: Parse all packaged scripts and check the README images
+        run: |
+          node --experimental-vm-modules <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const assert = require('node:assert/strict');
+          const root = 'dist/chrome';
+          const scripts = fs.readdirSync(root, {recursive:true}).filter(n => n.endsWith('.js'));
+          assert.ok(scripts.length > 0);
+          for (const filename of scripts) {
+            const src = fs.readFileSync(root + '/' + filename, 'utf8');
+            try { new vm.Script(src, {filename}); }
+            catch { new vm.SourceTextModule(src, {identifier: filename}); }
+          }
+          console.log(scripts.length, 'client scripts parsed');
+          for (const name of ['compact', 'mania']) {
+            const path = 'docs/pp-' + name + '.png';
+            assert.ok(fs.readFileSync('README.md','utf8').includes(path));
+            assert.equal(fs.readFileSync(path).toString('hex', 0, 8), '89504e470d0a1a0a');
+          }
+          NODE
+  first-release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.repository == 'sqoshit/osu-ultimate-components' && github.actor == 'sqoshit' && github.event.before == '32532803be7983ea2f329ca10947aaf2868675c5'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/checkout@v5
         with:
-          fetch-depth: 2
-      - uses: actions/setup-node@v4
+          persist-credentials: false
+      - uses: actions/setup-node@v5
         with:
           node-version: 24
-      - name: Verify source, test and package both targets before publishing
-        shell: bash
+      - run: node tools/build.mjs
+      - name: Publish the first open-source browser client
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          test ! -e extension
-          test ! -e docs
-          test ! -e tools
-          git diff --exit-code 2f06bb90fb372079f240aee30abf2b20c3a17737 HEAD -- . ':!.github'
-          git fetch --depth=1 origin 5b8bbbdce2f6218594a22402579477678b687db6
-          archive="$RUNNER_TEMP/client.zip"
-          git show 5b8bbbdce2f6218594a22402579477678b687db6:client-0.txt | tr -d '[:space:]' | base64 --decode > "$archive"
-          echo "3635df4ff18c37ba14c34ddc51b3be880e845d42671bac6b2008f09cc7ffd10b  $archive" | sha256sum --check
-          unzip -oq "$archive" 'extension/*' 'docs/*' 'tools/*' README.md NOTICE.md .gitignore
-          node test.mjs
-          node tools/build.mjs
           (cd dist && sha256sum --check SHA256SUMS.txt)
-          git add -- extension docs tools README.md NOTICE.md .gitignore
-          test "$(git diff --cached --name-only | wc -l)" -eq 228
-          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Open the complete Osu! Ultimate browser client with Orbit skin, screenshots and browser builds'
-          git push origin HEAD:main
+          cat > "$RUNNER_TEMP/notes.md" <<'NOTES'
+          ## First open-source browser client
+
+          This release includes the browser extension based on 3.6.6, both calculator layouts, Live PP v19 for all four modes, Match Cost, profile themes, and the beatmap and replay viewer. The public build uses the new Orbit skin and the standalone PP implementation. The hosted backend is separate.
+
+          ## Try it
+
+          - **Chrome** — Extract the Chrome ZIP. In chrome://extensions enable Developer mode and select Load unpacked.
+          - **Firefox 142+** — Extract the Firefox ZIP. Under about:debugging → This Firefox → Load Temporary Add-on, select manifest.json. The build is unsigned.
+          - Disable other copies first. Review the requested host permissions. Verify your ZIP against SHA256SUMS.txt.
+
+          The automated suite covers PP, Match Cost, packaging and script parsing. Live account workflows and visual behavior still need browser testing. Please report issues with reproduction steps and omit personal data.
+
+          Original client code is MIT licensed. See NOTICE.md and the bundled third-party notices for separate asset terms.
+          NOTES
+          gh release create v3.6.6-oss.1 dist/*.zip dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title 'Osu! Ultimate 3.6.6 — First open-source browser release' --notes-file "$RUNNER_TEMP/notes.md" --latest
