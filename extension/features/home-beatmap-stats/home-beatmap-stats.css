@@ -1,0 +1,119 @@
+.vip-home-stats-show > .js-popular-beatmapsets-panel,
+.vip-home-stats [hidden] {
+    display: none !important;
+}
+
+.vip-home-stats__controls,
+.vip-home-stats__footer,
+.vip-home-stats__status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px 8px;
+    margin-bottom: 8px;
+}
+
+.vip-home-stats__controls {
+    gap: 6px;
+    margin-bottom: 6px;
+}
+
+.vip-home-stats__button {
+    padding: 3px 8px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    background: var(--vip-ui-panel-fill-muted, hsl(var(--hsl-b4)));
+    color: hsl(var(--hsl-c1));
+    cursor: pointer;
+    font: inherit;
+    font-size: 13px;
+    line-height: 16px;
+}
+
+.vip-home-stats__button[aria-pressed="true"] {
+    background: hsl(var(--hsl-h1));
+    color: hsl(var(--hsl-b6));
+}
+
+/* Keep long ranking titles out of the sidebar's intrinsic width calculation. */
+.vip-home-stats {
+    contain: inline-size;
+}
+
+.vip-home-stats,
+.vip-home-stats__content,
+.vip-home-stats .user-home__beatmapsets,
+.vip-home-stats .user-home-beatmapset {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+}
+
+.vip-home-stats .user-home-beatmapset__meta > div {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.vip-home-stats__image {
+    align-self: center;
+    /* Match the native homepage cover in Favourites. */
+    width: 70px;
+    height: 60px;
+    flex: none;
+    border-radius: 6px;
+    object-fit: cover;
+}
+
+.vip-home-stats .user-home-beatmapset {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 10px 0 0;
+}
+
+.vip-home-stats .user-home-beatmapset__meta {
+    flex: 1 1 0%;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    line-height: 1.15;
+}
+
+.vip-home-stats .user-home-beatmapset__artist {
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.vip-home-stats__summary {
+    margin-top: 2px;
+    font-size: 10px;
+}
+
+.vip-home-stats__arrow {
+    flex: none;
+    color: inherit;
+    opacity: .5;
+    font-size: 12px;
+}
+
+.vip-home-stats .user-home-beatmapset:is(:hover, :focus-visible) .vip-home-stats__arrow {
+    opacity: 1;
+}
+
+.vip-home-stats__footer {
+    margin-top: 6px;
+}
+
+.vip-home-stats__more {
+    flex-basis: 100%;
+    text-align: center;
+}
+
+.vip-home-stats__credit {
+    color: hsl(var(--hsl-c2));
+    font-size: 11px;
+}

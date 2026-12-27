@@ -1,0 +1,87 @@
+html[data-vip-new-year] {
+    --vip-theme-accent: #a8ddff;
+    --vip-theme-accent-text: #daf4ff;
+    --vip-theme-focus: #c3eaff;
+    --vip-theme-button-bg: linear-gradient(135deg, #205a78, #163653);
+    --vip-theme-button-border: #75b7de;
+}
+
+/* The shared frost rule is installed with the extension URLs in halloween.js. */
+@layer vip-new-year {
+    /* With the cover open, the profile card paints the bottom-right frost.
+       On desktop the folded header owns both corners. */
+    html[data-vip-new-year] body:has(.profile-info--cover) .header-v4[data-vip-halloween-panel="header-shell"][data-vip-halloween-paint="before"]::before {
+        background-size: min(58%, 350px) auto, 0 0 !important;
+    }
+    @media (max-width: 899px) {
+        html[data-vip-new-year] body:has(.profile-info) .header-v4[data-vip-halloween-panel="header-shell"][data-vip-halloween-paint="before"]::before {
+            background-size: min(58%, 350px) auto, 0 0 !important;
+        }
+        html[data-vip-new-year] body:has(.header-v4--users) .profile-info:not(.profile-info--cover)[data-vip-halloween-panel="hero"][data-vip-halloween-paint="after"]::after {
+            background-size: 0 0, min(58%, 350px) auto !important;
+        }
+    }
+}
+
+html[data-vip-new-year] :is(.header-nav-v4__link--active, .beatmapsets-search-filter__item--active) {
+    color: var(--vip-status-color, var(--vip-theme-accent-text)) !important;
+}
+
+html[data-vip-new-year] .nav2__menu-link--active::after,
+html[data-vip-new-year] .page-mode-link--is-active::before {
+    background-color: var(--vip-theme-accent) !important;
+}
+
+html[data-vip-new-year] > #vip-halloween-top-web {
+    top: -4px !important;
+    height: 44px !important;
+    background-size: 320px auto !important;
+    opacity: .9 !important;
+}
+
+#vip-halloween-reward[data-season="new-year"] { background: #1d3449; }
+#vip-halloween-reward[data-season="new-year"] a { color: #bbebff; }
+
+#vip-new-year-snow {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 49999;
+}
+
+#vip-new-year-snow::before,
+#vip-new-year-snow::after {
+    content: "";
+    position: absolute;
+    inset: -232px -36px 0;
+    background-image:
+        radial-gradient(circle at 25px 41px, #fff 1.15px, transparent 2px),
+        radial-gradient(circle at 97px 165px, #d6efff 1.6px, transparent 2.5px),
+        radial-gradient(circle at 157px 84px, #fff 1.1px, transparent 1.9px),
+        radial-gradient(circle at 265px 212px, #ecf8ff 1.3px, transparent 2.2px);
+    background-size: 293px 232px;
+    opacity: .55;
+    animation: vip-new-year-fall 12s linear infinite;
+}
+
+#vip-new-year-snow::after {
+    background-position: 130px 67px;
+    opacity: .28;
+    animation-duration: 20s;
+    animation-delay: -8s;
+}
+
+#vip-new-year-snow[data-paused]::before,
+#vip-new-year-snow[data-paused]::after {
+    animation-play-state: paused;
+}
+
+@keyframes vip-new-year-fall {
+    from { transform: translateY(0); }
+    to { transform: translateY(232px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #vip-new-year-snow { display: none; }
+}

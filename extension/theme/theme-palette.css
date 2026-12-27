@@ -1,0 +1,174 @@
+/* Shared semantic colours. New themes override these variables, not geometry
+   or judgement/status colours. User profile colours retain their own owner. */
+:root {
+    --vip-theme-accent: #ff66aa;
+    --vip-theme-accent-text: #ffd5e7;
+    --vip-theme-focus: #ff9bc6;
+    --vip-theme-button-bg: linear-gradient(135deg, rgba(64,169,224,.95), rgba(40,138,196,.95));
+    --vip-theme-button-border: rgba(120,200,240,.55);
+    --vip-theme-surface-wash: none;
+    --vip-theme-library-wash: none;
+}
+html[data-vip-halloween], html[data-vip-theme="halloween"] {
+    --vip-theme-accent: #ff9a48;
+    --vip-theme-accent-text: #ffcfaa;
+    --vip-theme-focus: #ffc38b;
+    --vip-theme-button-bg: linear-gradient(135deg, #9b471b, #65315f);
+    --vip-theme-button-border: #d78c62;
+    --vip-theme-surface-wash: linear-gradient(115deg, rgba(235,106,24,.20), transparent 42%, rgba(121,68,174,.20));
+    --vip-theme-library-wash: linear-gradient(90deg, rgba(235,106,24,.16), transparent 42%, rgba(121,68,174,.16));
+}
+html[data-vip-halloween] :is(.header-nav-v4__link--active, .beatmapsets-search-filter__item--active) {
+    color: var(--vip-status-color, var(--vip-theme-accent-text)) !important;
+}
+html[data-vip-halloween] .nav2__menu-link--active::after,
+html[data-vip-halloween] .page-mode-link--is-active::before {
+    background-color: var(--vip-theme-accent) !important;
+}
+html[data-vip-halloween] :is(a, button, input, select):focus-visible {
+    outline: 2px solid var(--vip-theme-focus);
+    outline-offset: 3px;
+}
+
+.osu-layout__section, .osu-page, .profile-info__bg {
+    transition: opacity 0.18s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+html.vip-user-secondary-profile-page .profile-badges,
+html.vip-user-secondary-profile-page .profile-badges.profile-badges--multiplayer {
+    display: none !important;
+}
+
+html[data-vip-route-family="profile"] .profile-info__flag {
+    display: inline-flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    gap: 4px !important;
+}
+html[data-vip-route-family="profile"] .profile-info__flag > :not(.profile-info__flag-text) {
+    flex: 0 0 auto !important;
+}
+@media (min-width: 500px) {
+    html[data-vip-route-family="profile"] .profile-info__flag-text {
+        white-space: nowrap !important;
+    }
+}
+.profile-info__flag.vip-flag-hold-active {
+    position: relative !important;
+}
+.profile-info__flag.vip-flag-hold-active > :not([data-vip-flag-hold]) {
+    opacity: 0.001 !important;
+    pointer-events: none !important;
+}
+
+/* Early document_start styles for Supporter badge & custom avatar frame */
+.supporter-badge {
+    background: linear-gradient(135deg, #ff4b8b, #ff8b4b);
+    color: #fff !important;
+    font-size: 11px;
+    font-weight: 800;
+    height: 15px;
+    padding: 0 10px;
+    border-radius: 10px;
+    margin-left: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    box-shadow: 0 2px 8px var(--badge-shadow-color, rgba(255, 75, 139, 0.4));
+    vertical-align: middle;
+    animation: pulse-badge 2s infinite;
+}
+@keyframes pulse-badge {
+    0% { box-shadow: 0 0 5px var(--badge-shadow-color, rgba(255, 75, 139, 0.4)); }
+    50% { box-shadow: 0 0 15px var(--badge-shadow-color-pulse, rgba(255, 75, 139, 0.8)); }
+    100% { box-shadow: 0 0 5px var(--badge-shadow-color, rgba(255, 75, 139, 0.4)); }
+}
+:where(html[data-vip-route-family="profile"]) .profile-info__avatar.has-custom-border {
+    position: relative !important;
+    overflow: visible !important;
+}
+.supporter-border {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 122% !important;
+    height: 122% !important;
+    aspect-ratio: 1 / 1 !important;
+    pointer-events: none !important;
+    z-index: 9999 !important;
+    background-size: contain !important;
+    background-position: center !important;
+    background-repeat: no-repeat !important;
+}
+.supporter-border > img.vip-profile-frame[data-ready] {
+    display: block !important;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+html.oep-custom-beatmap-cards .beatmapset-panel__menu-container {
+    transition: width 150ms ease-in-out, background-color 150ms ease-in-out !important;
+}
+
+html.vip-glass-enabled[data-vip-route-family="team"] .profile-detail-bar--team {
+    & .team-action-button {
+        background: var(--vip-theme-button-bg);
+        border: 1px solid var(--vip-theme-button-border);
+        border-radius: var(--vip-ui-button-radius, 10px);
+        padding: var(--vip-ui-button-padding, 9px 29px);
+        font-size: var(--vip-ui-button-font-size, 14px);
+        color: #fff;
+        box-shadow: 0 3px 12px rgba(0, 0, 0, .28);
+        transition: filter .15s ease, box-shadow .15s ease;
+    }
+    /* osu! also uses --join for the leave form immediately after team chat. */
+    & a.team-action-button + form .team-action-button,
+    & .team-action-button:is(.team-action-button--part, .team-action-button--join-cancel) {
+        background: linear-gradient(135deg, rgba(125, 48, 62, .8), rgba(61, 31, 47, .85));
+        border-color: rgba(255, 143, 161, .6);
+    }
+    & .team-action-button:focus-visible {
+        outline: 2px solid var(--vip-theme-focus);
+        outline-offset: 3px;
+    }
+    & .team-action-button:enabled:hover, & a.team-action-button:hover {
+        filter: brightness(1.15);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, .4);
+    }
+    @media (max-width: 499px) {
+        & .team-action-button { padding-inline: 10px; }
+    }
+}
+
+body .nav2-header__body,
+body .nav2-header__body::before,
+body .sticky-toolbar,
+body .vip-modding-sticky-toolbar,
+body .profile-detail-bar.vip-profile-detail-bar-sticky,
+body .page-mode.page-mode--profile-page-extra,
+body .page-mode.page-mode--profile-page-extra::before {
+    transition: backdrop-filter 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                -webkit-backdrop-filter 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                background-color 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                background 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.24s cubic-bezier(0.4, 0, 0.2, 1),
+                opacity 0.24s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .osu-layout__section, .osu-page, .profile-info__bg,
+    body .nav2-header__body,
+    body .nav2-header__body::before,
+    body .sticky-toolbar,
+    body .vip-modding-sticky-toolbar,
+    body .profile-detail-bar.vip-profile-detail-bar-sticky,
+    body .page-mode.page-mode--profile-page-extra,
+    body .page-mode.page-mode--profile-page-extra::before {
+        transition: none !important;
+    }
+}

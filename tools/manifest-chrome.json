@@ -1,0 +1,101 @@
+{
+  "manifest_version": 3,
+  "name": "Osu! ultimate",
+  "version": "3.6.6",
+  "description": "Customize osu! profiles, preview beatmaps and replays, calculate PP, and explore extra score statistics.",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "scripting",
+    "tabs",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "<all_urls>",
+    "https://osu.ppy.sh/*",
+    "https://assets.ppy.sh/*",
+    "https://b.ppy.sh/*",
+    "https://viptob.pp.ua/*",
+    "https://stats.osuck.net/*",
+    "https://catboy.best/*",
+    "https://mirror.nekoha.moe/*",
+    "https://api.imgbb.com/*",
+    "https://i.ibb.co/*",
+    "https://i.pinimg.com/*",
+    "https://catbox.moe/*",
+    "https://*.catbox.moe/*",
+    "https://donatello.to/*"
+  ],
+  "icons": {
+    "16": "assets/icons/icon16.png",
+    "32": "assets/icons/icon32.png",
+    "48": "assets/icons/icon48.png",
+    "128": "assets/icons/icon128.png"
+  },
+  "background": {
+    "service_worker": "background/background.js"
+  },
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'; frame-src 'self';"
+  },
+  "action": {
+    "default_popup": "popup/launcher.html",
+    "default_icon": {
+      "16": "assets/icons/icon16.png",
+      "32": "assets/icons/icon32.png",
+      "48": "assets/icons/icon48.png",
+      "128": "assets/icons/icon128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://osu.ppy.sh/*"
+      ],
+      "js": [
+        "shared/settings-schema.js",
+        "shared/lifecycle.js",
+        "features/site-controls/site-controls.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "content/bridges/oep-xhr-interceptor.js",
+        "assets/icons/icon128.png",
+        "assets/backgrounds/catalog.json",
+        "mod-icons/*.png",
+        "assets/halloween/*.png",
+        "assets/new-year/*.webp",
+        "assets/chains/*.png",
+        "vendor/rosu_pp_js.js",
+        "vendor/rosu_pp_js_bg.wasm",
+        "vendor/live-v19/index.html",
+        "vendor/live-v19/live-v19-host.js",
+        "vendor/live-v19/live-v19-worker.js",
+        "vendor/live-v19/calculator.wasm"
+      ],
+      "matches": [
+        "https://osu.ppy.sh/*"
+      ]
+    },
+    {
+      "resources": [
+        "beatmap-viewer/*",
+        "beatmap-viewer/assets/*",
+        "beatmap-viewer/assets/fonts/*",
+        "beatmap-viewer/assets/mods/*",
+        "beatmap-viewer/assets/skins/orbit/*",
+        "popup/popup.html",
+        "site-menu/site-menu.html",
+        "vendor/jszip.min.js"
+      ],
+      "matches": [
+        "https://osu.ppy.sh/*"
+      ]
+    }
+  ]
+}
+

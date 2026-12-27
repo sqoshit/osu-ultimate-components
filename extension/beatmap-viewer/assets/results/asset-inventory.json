@@ -1,0 +1,49 @@
+{
+  "source": "https://osu.ppy.sh/assets/",
+  "assets": {
+    "grade-A.png": {
+      "bytes": 28335,
+      "sha256": "5b52b08a66ad4a498146062c9a600278aed4c5500d58f29b8ae9b796f0a2f0d2"
+    },
+    "grade-B.png": {
+      "bytes": 27607,
+      "sha256": "520a390eb61f373785f4cb9a4231c60accfe7b813fc7057e630220feb2c0e119"
+    },
+    "grade-C.png": {
+      "bytes": 17803,
+      "sha256": "e15f7110be7a640a35f77872318000507703e2bd2343ead82639331ac0b8d9df"
+    },
+    "grade-D.png": {
+      "bytes": 24489,
+      "sha256": "d3921d0a621acf65cf41e8c1957f0a9af51c32b1d643e551205fd7e84b8bfb72"
+    },
+    "grade-S.png": {
+      "bytes": 21650,
+      "sha256": "fd74bc9e64b0e52821b5d61797b5709f2bdccfd741e43daffe4a2542633bb272"
+    },
+    "grade-SH.png": {
+      "bytes": 13522,
+      "sha256": "174c42e36d0fc53b332c26720e49535774806b41e5a3869f084791602daa5e65"
+    },
+    "grade-SS.png": {
+      "bytes": 28560,
+      "sha256": "916c2dfeed7b9da338a3466e500c44c5bd2ca17768b8afd52515e19be7701139"
+    },
+    "grade-SSH.png": {
+      "bytes": 16994,
+      "sha256": "ca857209538f6cda1819dc14b88e6a64113015e0d2472af897019c046d9790cc"
+    },
+    "Inter-LICENSE.txt": {
+      "bytes": 4380,
+      "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a"
+    },
+    "Inter-Light.woff2": {
+      "bytes": 104332,
+      "sha256": "36b86832422c8b2f8eb7a0de635369c10fcebbeb8d3a0f80edeacf8252bfd6da"
+    },
+    "osu-web-LICENCE.txt": {
+      "bytes": 34454,
+      "sha256": "d6e820b6147f08d6fffe461c8b44fc921263ff5b4f38a4f1488d9cecc332480f"
+    }
+  }
+}

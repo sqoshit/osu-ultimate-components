@@ -1,0 +1,25 @@
+/* Based on osu!GD by Sayama Kaede (MIT License) - https://github.com/SayamaKaede/osu-gd */
+
+.lk-gd__section {
+    margin-top: 30px;
+}
+
+.lk-gd__heading {
+    display: flex;
+    align-items: baseline;
+    width: 100%;
+}
+
+.lk-gd__notice {
+    color: hsl(var(--hsl-f1));
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.lk-gd-replaced {
+    display: none !important;
+}
+
+.lk-gd__popup {
+    z-index: 10050 !important;
+}

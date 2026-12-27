@@ -1,0 +1,62 @@
+/* Only style the extension's settings, leaving osu! and player controls alone. */
+input.vip-setting-range[type="range"] {
+    --track-height: var(--vip-range-height, 30px);
+    --thumb-width: var(--vip-range-thumb, 10px);
+    --range-fill: var(--vip-range-fill, #654cb2);
+    --range-grip:
+        radial-gradient(circle at 50% 20%, var(--vip-range-highlight, #c1a0ff) 1px, transparent 1.8px),
+        radial-gradient(circle at 50% 80%, var(--vip-range-highlight, #c1a0ff) 1px, transparent 1.8px),
+        linear-gradient(var(--vip-range-highlight, #c1a0ff), var(--vip-range-highlight, #c1a0ff)) center / 3px 60% no-repeat,
+        var(--vip-range-handle, #805be8);
+    appearance: none;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    height: var(--track-height);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #14131c;
+    cursor: pointer;
+    direction: ltr;
+}
+.vip-setting-range::-webkit-slider-runnable-track {
+    height: var(--track-height);
+    background: transparent;
+}
+.vip-setting-range::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb-width);
+    height: var(--track-height);
+    border: 0;
+    border-radius: 4px;
+    background: var(--range-grip);
+    /* Clip the fill at the native thumb's centre, even for restored values. */
+    box-shadow: calc(-100vw - var(--thumb-width) / 2) 0 0 100vw var(--range-fill);
+}
+.vip-setting-range::-moz-range-track {
+    height: var(--track-height);
+    background: transparent;
+}
+.vip-setting-range::-moz-range-progress {
+    height: var(--track-height);
+    background: var(--range-fill);
+}
+.vip-setting-range::-moz-range-thumb {
+    width: var(--thumb-width);
+    height: var(--track-height);
+    border: 0;
+    border-radius: 4px;
+    background: var(--range-grip);
+}
+input.vip-setting-range:focus-visible {
+    outline: 2px solid var(--vip-range-highlight, #c1a0ff);
+    outline-offset: 2px;
+}
+input.vip-setting-range:disabled {
+    cursor: not-allowed;
+    opacity: .58;
+}

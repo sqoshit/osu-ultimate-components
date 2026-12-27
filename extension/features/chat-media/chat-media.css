@@ -1,0 +1,90 @@
+.osu-page--chat .vip-chat-media-tools {
+    position: relative;
+    flex: 0 0 auto;
+}
+
+.osu-page--chat .vip-chat-media-attach {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    cursor: pointer;
+}
+
+.osu-page--chat .vip-chat-media-plus {
+    width: 12px;
+    height: 12px;
+    background:
+        linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+        linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+}
+
+.osu-page--chat .vip-chat-media-attach:disabled {
+    opacity: .5;
+    cursor: default;
+}
+
+.osu-page--chat .vip-chat-media-status,
+.osu-page--chat .vip-chat-media-insert {
+    position: absolute;
+    z-index: 1;
+    bottom: calc(100% + 6px);
+    inset-inline-start: 0;
+    width: max-content;
+    max-width: min(260px, 60vw);
+    padding: 5px 9px;
+    border-radius: 7px;
+    background: #28232d;
+    color: #fff;
+    font-size: 12px;
+}
+
+.osu-page--chat .vip-chat-media-status:empty,
+.osu-page--chat .vip-chat-media-insert[hidden] {
+    display: none;
+}
+
+.osu-page--chat .vip-chat-media-tools:has(.vip-chat-media-insert:not([hidden])) .vip-chat-media-status {
+    bottom: calc(100% + 37px);
+}
+
+.osu-page--chat .vip-chat-media-preview {
+    display: grid;
+    gap: 5px;
+    margin-top: 5px;
+    max-width: 100%;
+}
+
+.osu-page--chat .vip-chat-media-slot {
+    min-width: 0;
+    color: inherit;
+    font-size: 12px;
+}
+
+.osu-page--chat .vip-chat-media-slot img {
+    display: block;
+    max-width: min(100%, 360px, 62vw);
+    max-height: 300px;
+    width: auto;
+    height: auto;
+    border-radius: 8px;
+    object-fit: contain;
+}
+
+.osu-page--chat .vip-chat-media-reveal {
+    border: 1px solid rgba(255, 255, 255, .2);
+    border-radius: 7px;
+    padding: 4px 8px;
+    background: rgba(0, 0, 0, .22);
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    overflow-wrap: anywhere;
+}
+
+.osu-page--chat :is(.vip-chat-media-attach, .vip-chat-media-insert, .vip-chat-media-reveal):focus-visible {
+    outline: 2px solid #ff66aa;
+    outline-offset: 2px;
+}

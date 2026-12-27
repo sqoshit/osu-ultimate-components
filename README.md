@@ -1,10 +1,39 @@
-# Osu! Ultimate • PP Engine v19 and Match Cost
+# Osu! Ultimate
 
 [Official website](https://viptob.pp.ua/) · [Chrome Web Store](https://chromewebstore.google.com/detail/osu-ultimate/pngnebjanagicnnjdggndebbmjmoopci) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/vip-osu-styler/)
 
-This repository contains two components extracted for standalone use from Osu! Ultimate 3.6.6. The PP engine is a new implementation for compatibility testing. It is not yet deployed to the store versions. Both calculator layouts, account features and backend services stay outside this repository.
+Osu! Ultimate is a browser extension for osu.ppy.sh. Customize profiles, preview beatmaps and replays, estimate performance points across four modes, and compare multiplayer scores.
 
-## Run locally
+This repository contains the full browser client based on 3.6.6, including both calculator layouts. The open-source build uses the standalone v19 engine and a new Orbit viewer skin. Store builds may differ. Hosted services and their server implementations are separate. Online features contact the configured providers.
+
+## Calculator
+
+| osu!standard | osu!mania |
+| --- | --- |
+| ![Compact standard calculator showing combo, accuracy and PP](docs/pp-compact.png) | ![Mania calculator showing judgement counts and PP](docs/pp-mania.png) |
+
+These interface previews use sample scores.
+
+## Build the extension
+
+Use Node.js 22.14 or newer in a fresh checkout. No npm install is required.
+
+    node test.mjs
+    node tools/build.mjs
+
+The build combines extension/ with shared modules in features/, content/ and vendor/, generates Orbit artwork and audio, and verifies both ZIPs. Use a fresh checkout to rebuild if output folders already exist.
+
+- **Chrome** — Enable developer mode on chrome://extensions, choose Load unpacked and select dist/chrome.
+- **Firefox** — In about:debugging select This Firefox, then Load Temporary Add-on and select dist/firefox/manifest.json. Use the store for permanent installation.
+- **Packages** — dist/ contains the unsigned ZIPs and SHA256SUMS.txt. The repository root manifest is for the standalone Match Cost demo only.
+
+Disable other copies before testing. The extension requests broad host access and uses local storage, tabs, scripting and clipboard write. Review tools/manifest-chrome.json or tools/manifest-firefox.json before installation.
+
+## Development
+
+Report issues with browser version, game mode, mods and a minimal reproduction. Omit tokens and private data. Include a regression case for score math changes. Test both calculator layouts when changing shared controls.
+
+## Component tests
 
 Run `node test.mjs` from the root with Node.js 22 or later. No package install or external network calls are needed. The suite checks four modes, stable scoring, custom rates, full combo estimates, browser and worker exports, Match Cost and a 60-circle replay through the bundled WASM.
 
@@ -23,7 +52,7 @@ Load features/calculator/pp-calculator.js as a classic browser script or worker 
 
 Use ruleset IDs 0, 1, 2 and 3 for osu!, taiko, catch and mania. Pass matching map attributes and mod settings. Accuracy is a fraction. Use buildScore(score, attributes) for calculator.pp, calculator_fc.pp, calculator_ss.pp and fc_statistics. Supply maximum_statistics when asking for SS. See test.mjs for worked inputs. This interface covers the calls made by the 3.6.6 extension. Internal classes and unused heuristic helpers from the previous calculator are not exported.
 
-## Extension integration
+## Updating an existing private checkout
 
 In a private copy of the extension, replace only features/calculator/pp-calculator.js after checking for concurrent edits. Keep both UI layouts, extension manifest, style sheets and worker scripts unchanged. The manifest here is only a standalone Match Cost demonstration. Do not copy it over the full extension. Keep the license and attribution files with redistributions.
 
@@ -48,3 +77,4 @@ For Node use `require('./features/match-cost/match-cost-core.js').calculate(game
 ## License
 
 MIT for original contributions by Osu! Ultimate contributors. See LICENSE and NOTICE.md for provenance and third-party terms.
+

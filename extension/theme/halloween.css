@@ -1,0 +1,263 @@
+/* Every panel has one colour owner: the element or its existing Glass paint
+   pseudo-element. Shared library/header surfaces suppress inner-row tinting. */
+html[data-vip-halloween] {
+    --vip-halloween-light: var(--vip-theme-surface-wash, linear-gradient(115deg, rgba(235,106,24,.20), transparent 42%, rgba(121,68,174,.20)));
+    --vip-halloween-library-light: var(--vip-theme-library-wash, linear-gradient(90deg, rgba(235,106,24,.16), transparent 42%, rgba(121,68,174,.16)));
+}
+html[data-vip-halloween] body [data-vip-halloween-panel][data-vip-halloween-paint="self"]:not([data-vip-halloween-panel="artwork"]),
+html[data-vip-halloween] body [data-vip-halloween-panel][data-vip-halloween-paint="before"]:not([data-vip-halloween-panel="artwork"])::before,
+html[data-vip-halloween] body [data-vip-halloween-panel][data-vip-halloween-paint="after"]:not([data-vip-halloween-panel="artwork"])::after {
+    background-image: var(--vip-halloween-light) !important;
+}
+/* The shared profile glass keeps the same seasonal wash on the global nav,
+   player-info card and profile sections, even when each uses a different paint layer. */
+/* The profile's combined stats blocks use ID-scoped Glass rules. */
+html[data-vip-halloween] body :is(#profile-unified-stack, #vip-modding-detail-stack)[data-vip-halloween-paint="self"]:not([data-vip-halloween-panel="artwork"]),
+html[data-vip-halloween] body :is(#profile-unified-stack, #vip-modding-detail-stack)[data-vip-halloween-paint="before"]:not([data-vip-halloween-panel="artwork"])::before,
+html[data-vip-halloween] body :is(#profile-unified-stack, #vip-modding-detail-stack)[data-vip-halloween-paint="after"]:not([data-vip-halloween-panel="artwork"])::after {
+    background-image: var(--vip-halloween-light) !important;
+}
+/* The secondary profile's counter bar has an ID-adjacent Glass reset. */
+html[data-vip-halloween] body #vip-modding-detail-stack + .profile-detail-bar[data-vip-halloween-paint="self"] {
+    background-image: var(--vip-halloween-light) !important;
+}
+/* Posts use two form panels and unusually specific header/background resets. */
+html.vip-user-posts-page[data-vip-halloween] body .header-v4 .header-v4__row--title[data-vip-halloween-paint="self"],
+html.vip-user-posts-page[data-vip-halloween] body form[action*="/users/"][action*="/posts"] :is(.search-header, .search)[data-vip-halloween-paint="self"] {
+    background-image: var(--vip-halloween-light) !important;
+}
+/* A horizontal tint stays consistent even on very tall, lazy-loaded grids. */
+html[data-vip-halloween] body [data-vip-halloween-panel="library"],
+html[data-vip-halloween] body [data-vip-halloween-panel="home"],
+html[data-vip-halloween] body [data-vip-halloween-panel="page-shell"],
+html[data-vip-halloween] body [data-vip-halloween-panel="discussion-list"] {
+    --vip-halloween-light: var(--vip-halloween-library-light);
+}
+html[data-vip-halloween] body .nav2__menu-link--active::after,
+html[data-vip-halloween] body .page-mode-link--is-active::before { background-color: var(--vip-theme-accent, #ff9a48) !important; }
+html[data-vip-halloween] body .page-mode-link--current,
+html[data-vip-halloween] body .page-mode-link--is-active { border-bottom-color: var(--vip-theme-accent, #ff9a48) !important; }
+html.vip-notifications-page[data-vip-halloween] body .header-nav-v4__link--active::before {
+    background-color: var(--vip-theme-accent, #ff9a48) !important;
+}
+/* Notification filters share one page card and an independent footer card. */
+html.vip-notifications-page[data-vip-halloween] body > .footer[data-vip-halloween-panel] {
+    --vip-halloween-light: var(--vip-halloween-library-light);
+    border-radius: 16px !important;
+}
+/* Only standalone discussion toolbars have a separate seasonal panel. */
+html[data-vip-halloween] body .osu-page.osu-page--small .beatmapset-discussions-toolbar[data-vip-halloween-panel] {
+    background-color: var(--vip-halloween-discussion-bg, rgba(20,20,20,.21)) !important;
+    backdrop-filter: var(--vip-halloween-discussion-blur, none) !important;
+    -webkit-backdrop-filter: var(--vip-halloween-discussion-blur, none) !important;
+    border-radius: 14px !important;
+}
+/* One repeating transparent strip spans the viewport. CSS keeps it completely
+   still: no scroll listener, measurements, coordinate writes or animation. */
+html:is([data-vip-halloween], [data-vip-new-year]) > #vip-halloween-top-web {
+    display: block !important;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: auto !important;
+    height: 88px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background-repeat: repeat-x !important;
+    background-position: center top !important;
+    background-size: 900px auto !important;
+    opacity: .68 !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    animation: none !important;
+    transition: none !important;
+    z-index: 50000 !important;
+}
+/* Only originally static hosts need a containing block. Never force relative
+   positioning onto a sticky/fixed navbar or a native absolute cover. */
+[data-vip-halloween-static] { position: relative; }
+[data-vip-halloween-anchor] > .vip-halloween-decoration-layer {
+    display: block !important;
+    position: absolute !important;
+    inset: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    z-index: 15 !important;
+}
+.vip-halloween-decoration-layer .vip-halloween-art {
+    display: block !important;
+    position: absolute !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    pointer-events: none !important;
+    user-select: none !important;
+    object-fit: contain !important;
+    animation: none !important;
+    transition: none !important;
+}
+/* A real flex slot beside the title prevents any collision with the right-hand
+   game modes, store notice, artwork, or user-created widgets. */
+[data-vip-halloween-anchor="title"] > .vip-halloween-decoration-layer {
+    position: relative !important;
+    inset: auto !important;
+    flex: 0 0 var(--vip-ui-decoration-width, 80px) !important;
+    width: var(--vip-ui-decoration-width, 80px) !important;
+    height: 0 !important;
+    align-self: center !important;
+}
+[data-vip-halloween-anchor="title"] .vip-halloween-toggle {
+    width: var(--vip-ui-decoration-width, 80px) !important;
+    height: var(--vip-ui-decoration-height, 48px) !important;
+    right: 0 !important;
+    top: calc(var(--vip-ui-decoration-height, 48px) / -2) !important;
+    opacity: .96 !important;
+}
+/* The only interactive decoration. It remains present when Halloween is OFF. */
+.vip-halloween-decoration-layer .vip-halloween-toggle {
+    display: block !important;
+    position: absolute !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 10px !important;
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    touch-action: manipulation;
+}
+.vip-halloween-toggle > :is(.vip-halloween-art--pumpkin-corner, .vip-halloween-art--snowman) {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    inset: 0 !important;
+}
+.vip-halloween-toggle:focus-visible { outline: 2px solid var(--vip-theme-focus, #ffad64) !important; outline-offset: 3px !important; }
+.vip-halloween-toggle[aria-pressed="false"] { opacity: .68 !important; }
+[data-vip-halloween-anchor="switch"] > .vip-halloween-decoration-layer {
+    position: fixed !important;
+    inset: auto auto 16px 16px !important;
+    width: 64px !important;
+    height: 48px !important;
+    z-index: 50001 !important;
+}
+[data-vip-halloween-anchor="switch"] .vip-halloween-toggle { width: 64px !important; height: 48px !important; inset: 0 !important; }
+[data-vip-halloween-anchor="search"] .vip-halloween-art--pumpkin-corner {
+    width: 80px !important;
+    height: 48px !important;
+    right: 16px !important;
+    top: 0 !important;
+    opacity: .96 !important;
+}
+[data-vip-halloween-anchor="cover"] .vip-halloween-art--bat-flight {
+    width: 144px !important;
+    height: 72px !important;
+    right: 18px !important;
+    top: 14px !important;
+    opacity: .88 !important;
+}
+[data-vip-halloween-anchor="cover"] .vip-halloween-art--web-side-trail {
+    width: 48px !important;
+    height: 158px !important;
+    left: 4px !important;
+    top: 8px !important;
+    opacity: .5 !important;
+}
+[data-vip-halloween-anchor="search"] .vip-halloween-art--web-side-trail {
+    width: 26px !important;
+    height: 130px !important;
+    left: 3px !important;
+    top: 80px !important;
+    opacity: .48 !important;
+}
+[data-vip-halloween-anchor="search"] .vip-halloween-art--web-round {
+    width: 48px !important;
+    height: 48px !important;
+    right: 16px !important;
+    top: auto !important;
+    bottom: 12px !important;
+    opacity: .38 !important;
+}
+[data-vip-halloween-anchor="content"] .vip-halloween-art--web-round,
+[data-vip-halloween-anchor="content"] .vip-halloween-art--web-corner {
+    width: 60px !important;
+    height: 48px !important;
+    right: 96px !important;
+    top: 1px !important;
+    opacity: .48 !important;
+}
+[data-vip-halloween-anchor="detail"] .vip-halloween-art--web-corner {
+    width: 40px !important;
+    height: 40px !important;
+    right: 2px !important;
+    top: 0 !important;
+    opacity: .42 !important;
+}
+[data-vip-halloween-anchor="footer"] .vip-halloween-art--web-corner,
+[data-vip-halloween-anchor="fallback"] .vip-halloween-art--web-corner {
+    width: 50px !important;
+    height: 50px !important;
+    right: 0 !important;
+    top: 0 !important;
+    opacity: .45 !important;
+}
+@media (max-width: 1023px) {
+    [data-vip-halloween-anchor="title"] > .vip-halloween-decoration-layer {
+        flex-basis: var(--vip-ui-decoration-width, 64px) !important;
+        width: var(--vip-ui-decoration-width, 64px) !important;
+        height: 0 !important;
+    }
+    [data-vip-halloween-anchor="title"] .vip-halloween-toggle {
+        width: var(--vip-ui-decoration-width, 64px) !important;
+        height: var(--vip-ui-decoration-height, 42px) !important;
+        top: calc(var(--vip-ui-decoration-height, 42px) / -2) !important;
+    }
+}
+@media (max-width: 767px) {
+    .vip-halloween-decoration-layer:not(:has(.vip-halloween-toggle)) { display: none !important; }
+    [data-vip-halloween-anchor="title"] > .vip-halloween-decoration-layer { flex-basis: var(--vip-ui-decoration-width, 44px) !important; width: var(--vip-ui-decoration-width, 44px) !important; }
+    [data-vip-halloween-anchor="title"] .vip-halloween-toggle { width: var(--vip-ui-decoration-width, 44px) !important; height: var(--vip-ui-decoration-height, 44px) !important; top: calc(var(--vip-ui-decoration-height, 44px) / -2) !important; }
+    html[data-vip-halloween] body > #vip-halloween-top-web {
+        height: 42px !important;
+        background-size: 420px auto !important;
+        background-position: center top !important;
+        opacity: .44 !important;
+    }
+}
+@media print {
+    #vip-halloween-top-web, .vip-halloween-decoration-layer { display: none !important; }
+    html[data-vip-halloween] body [data-vip-halloween-panel],
+    html[data-vip-halloween] body [data-vip-halloween-panel]::before,
+    html[data-vip-halloween] body [data-vip-halloween-panel]::after,
+    html[data-vip-halloween] body .profile-info__details { background-image: none !important; }
+}
+
+/* A separate reply backdrop owns the form and its padding. */
+html[data-vip-halloween] body [data-vip-halloween-panel="forum-reply"] {
+    --vip-halloween-light: var(--vip-halloween-library-light);
+    border-radius: 16px !important;
+}
+/* Separate the shop header's rounded bottom from the product backdrop. */
+html[data-vip-halloween] body:has(.header-v4--store) .header-v4.header-v4--store[data-vip-halloween-panel="header-shell"] { margin-bottom: 8px !important; }
+#vip-halloween-reward {
+    position: fixed; bottom: 20px; right: 20px; z-index: 50002;
+    display: flex; align-items: center; gap: 12px; max-width: min(520px, calc(100vw - 32px));
+    padding: 14px 16px; border-radius: 14px; color: #fff;
+    background: linear-gradient(115deg, #553020, #282032 70%); box-shadow: 0 5px 24px #0008;
+    font: 14px/1.4 sans-serif;
+}
+#vip-halloween-reward a { color: #ffbc78; white-space: nowrap; }
+#vip-halloween-reward button { border: 0; background: transparent; color: #fff; font-size: 24px; cursor: pointer; }
+@media(max-width:600px) { #vip-halloween-reward { bottom: 76px; right: 16px; flex-wrap: wrap; } }

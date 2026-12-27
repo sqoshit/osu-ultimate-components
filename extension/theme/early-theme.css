@@ -1,0 +1,50 @@
+/* Restored synchronously from a media-free hint by theme-runtime.js. Keep the
+   browser canvas dark while custom background settings/media are loading. */
+:root[data-vip-background-active] {
+    background-color: #050505 !important;
+}
+
+/* The canvas also owns the native wrappers before Glass or content.js starts. */
+:root[data-vip-background-active] :is(body, .osu-layout__section--full, .osu-layout__content, .app-layout__content, .header-v4, .header-v4__bg-container) {
+    background: transparent !important;
+}
+:root[data-vip-background-active] .header-v4__bg {
+    display: none !important;
+}
+
+/* The native nav normally sits over the header artwork hidden above. */
+:root[data-vip-background-active]:not(.vip-glass-enabled) .nav2-header {
+    inset-inline: 0 !important;
+    margin-inline: auto !important;
+    max-width: var(--vip-ui-content-max-width, 1000px) !important;
+    box-sizing: border-box !important;
+    background: transparent !important;
+}
+:root[data-vip-background-active]:not(.vip-glass-enabled) :is(.nav2-header__body, .nav2-header__triangles, .nav2-header__transition-overlay, .nav2-header__menu-bg) {
+    max-width: var(--vip-ui-content-max-width, 1000px) !important;
+    margin-inline: auto !important;
+}
+@media (min-width: 900px) {
+    /* Extend the native title colour without painting over the title itself. */
+    :root[data-vip-background-active]:not(.vip-glass-enabled) .header-v4 .header-v4__row--title {
+        position: relative;
+    }
+    :root[data-vip-background-active]:not(.vip-glass-enabled) .header-v4 .header-v4__row--title::before {
+        content: "";
+        position: absolute;
+        inset: auto 0 100%;
+        height: 100vh;
+        background-color: inherit !important;
+        pointer-events: none;
+    }
+}
+
+/* The chat glass styles clear the body background to show custom wallpaper. */
+html.vip-chat-style-enabled:not([data-vip-background-active]) body {
+    background-color: hsl(var(--hsl-b6, 225, 12%, 11%)) !important;
+}
+
+/* The extension's realtime subpage can load after the native React view. */
+:root[data-vip-lobby-route] [data-react="user-multiplayer-index"] .user-profile-pages--no-tabs > .page-extra {
+    display: none !important;
+}

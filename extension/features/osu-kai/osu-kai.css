@@ -1,0 +1,310 @@
+/* Based on osu! Kai by SayamaKaede (MIT License) */
+
+/* --- Native osu! theme (Glass UI OFF) --- */
+.vip-kai-panel {
+    background: hsl(var(--hsl-b5));
+    padding: 12px 10px;
+    color: hsl(var(--hsl-c1));
+    font-size: 13px;
+    line-height: 1.7;
+    box-sizing: border-box;
+}
+
+@media (min-width: 900px) {
+    .vip-kai-panel {
+        padding: 12px 50px;
+    }
+}
+
+.vip-kai-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.vip-kai-row + .vip-kai-row,
+.vip-kai-row + .vip-kai-note,
+.vip-kai-note + .vip-kai-row,
+.vip-kai-note + .vip-kai-note {
+    margin-top: 8px;
+}
+
+.vip-kai-group {
+    display: flex;
+    gap: 2px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.vip-kai-sep {
+    width: 1px;
+    align-self: stretch;
+    margin: 4px 6px;
+    background: hsl(var(--hsl-b3));
+}
+
+.vip-kai-spacer {
+    flex: 1 1 8px;
+}
+
+.vip-kai-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 32px;
+    min-width: 32px;
+    padding: 0 9px;
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    color: hsl(var(--hsl-c2));
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.vip-kai-icon:hover:not(:disabled) {
+    background: hsl(var(--hsl-b4));
+    color: hsl(var(--hsl-c1));
+}
+
+.vip-kai-icon[aria-pressed="true"] {
+    background: hsl(var(--hsl-b3));
+    color: hsl(var(--hsl-l1));
+}
+
+.vip-kai-icon:disabled {
+    opacity: 0.35;
+    cursor: default;
+    background: none;
+    color: hsl(var(--hsl-c2));
+}
+
+.vip-kai-icon:focus-visible,
+.vip-kai-name-link:focus-visible {
+    outline: 2px solid hsl(var(--hsl-pink-1));
+    outline-offset: 2px;
+}
+
+.vip-kai-icon .fas {
+    font-size: 14px;
+    width: 16px;
+    text-align: center;
+}
+
+.vip-kai-num {
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.vip-kai-date-label {
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+}
+
+.vip-kai-search {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 32px;
+    padding: 0 12px;
+    width: 210px;
+    max-width: 100%;
+    background: hsl(var(--hsl-b6));
+    border: 1px solid hsla(var(--hsl-c1), 0.08);
+    border-radius: 8px;
+    color: hsl(var(--hsl-c2));
+    box-sizing: border-box;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.vip-kai-search:focus-within {
+    border-color: hsl(var(--hsl-pink-1));
+}
+
+.vip-kai-search input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    background: none;
+    border: none;
+    outline: none;
+    color: hsl(var(--hsl-c1));
+    font: inherit;
+}
+
+.vip-kai-search input::placeholder {
+    color: hsl(var(--hsl-c2));
+    opacity: 0.7;
+}
+
+.vip-kai-note {
+    color: hsl(var(--hsl-c2));
+}
+
+.vip-kai-warn {
+    color: hsl(var(--hsl-red-light, 0 100% 70%));
+}
+
+.vip-kai-changes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+}
+
+.vip-kai-change .fas {
+    margin-right: 7px;
+}
+
+.vip-kai-name-link {
+    color: hsl(var(--hsl-c1));
+    text-decoration: none;
+    border-radius: 4px;
+    transition: color 0.15s ease;
+}
+
+.vip-kai-name-link:hover {
+    color: hsl(var(--hsl-pink-1));
+    text-decoration: underline;
+}
+
+/* --- Glass UI ON (no double backdrop-filter inside /home/friends wrapper) --- */
+html.vip-glass-enabled .vip-kai-panel {
+    background: rgba(0, 0, 0, 0.24);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 12px;
+    margin: 8px 20px 0;
+    padding: 12px 16px;
+    color: rgba(255, 255, 255, 0.9);
+}
+
+html.vip-glass-enabled .vip-kai-sep {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+html.vip-glass-enabled .vip-kai-icon {
+    background: rgba(0, 0, 0, 0.35);
+    border-color: rgba(255, 255, 255, 0.06);
+    color: rgba(255, 255, 255, 0.75);
+}
+
+html.vip-glass-enabled .vip-kai-icon:hover:not(:disabled) {
+    background: rgba(255, 102, 170, 0.18);
+    border-color: rgba(255, 102, 170, 0.4);
+    color: #fff;
+}
+
+html.vip-glass-enabled .vip-kai-icon[aria-pressed="true"] {
+    background: linear-gradient(135deg, rgba(255, 102, 170, 0.85), rgba(220, 80, 140, 0.85));
+    border-color: rgba(255, 102, 170, 0.6);
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(255, 102, 170, 0.35);
+}
+
+html.vip-glass-enabled .vip-kai-icon:disabled {
+    background: rgba(0, 0, 0, 0.2);
+    border-color: rgba(255, 255, 255, 0.04);
+    color: rgba(255, 255, 255, 0.45);
+    opacity: 0.45;
+}
+
+html.vip-glass-enabled .vip-kai-search {
+    background: rgba(0, 0, 0, 0.38);
+    border-color: rgba(255, 255, 255, 0.08);
+    color: rgba(255, 255, 255, 0.7);
+}
+
+html.vip-glass-enabled .vip-kai-search:focus-within {
+    border-color: rgba(255, 102, 170, 0.75);
+}
+
+html.vip-glass-enabled .vip-kai-search input {
+    color: #fff;
+}
+
+html.vip-glass-enabled .vip-kai-search input::placeholder {
+    color: rgba(255, 255, 255, 0.55);
+    opacity: 1;
+}
+
+html.vip-glass-enabled .vip-kai-note {
+    color: rgba(255, 255, 255, 0.72);
+}
+
+html.vip-glass-enabled .vip-kai-warn {
+    color: #ff9eb5;
+}
+
+html.vip-glass-enabled .vip-kai-name-link {
+    color: #ffe2ef;
+}
+
+html.vip-glass-enabled .vip-kai-name-link:hover {
+    color: #ff8dc2;
+}
+
+@media (max-width: 640px) {
+    html.vip-glass-enabled .vip-kai-panel {
+        margin: 8px 10px 0;
+        padding: 10px 12px;
+    }
+
+    .vip-kai-search {
+        width: 100%;
+    }
+}
+
+/* --- Beatmap Personal Playcount --- */
+.vip-kai-playcount {
+    font-variant-numeric: tabular-nums;
+}
+.vip-kai-services {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 7px;
+}
+
+.vip-kai-service {
+    min-width: 0;
+    font-size: 12px;
+}
+
+.vip-kai-services > .vip-kai-service[open] {
+    flex-basis: 100%;
+}
+
+.vip-kai-service > summary {
+    width: fit-content;
+    padding: 4px 0;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.vip-kai-service [hidden] {
+    display: none;
+}
+
+.vip-kai-service-events,
+.vip-kai-service-names {
+    max-height: 160px;
+    overflow: auto;
+}
+
+.vip-kai-service-events {
+    margin: 4px 0;
+    padding-inline-start: 24px;
+}
+
+.vip-kai-service-names {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 3px 10px;
+    padding-inline-start: 12px;
+}

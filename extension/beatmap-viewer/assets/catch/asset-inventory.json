@@ -1,0 +1,18 @@
+{
+  "source": "https://github.com/ppy/osu-resources/tree/master/osu.Game.Resources/Skins/Legacy",
+  "licence": "CC-BY-NC-4.0; see LICENCE.md",
+  "assets": {
+    "scoreboard-explosion-1@2x.png": {
+      "sha256": "e777b0dbf6e6ed36d1649b4702e660a1b575c488c64ec2538cfc915793f948e7",
+      "width": 78,
+      "height": 210,
+      "pixelRatio": 2
+    },
+    "scoreboard-explosion-2@2x.png": {
+      "sha256": "a422b20a671042014142327b8aab386685ec9600a5de35a9ef3a750b3d1b492e",
+      "width": 84,
+      "height": 146,
+      "pixelRatio": 2
+    }
+  }
+}

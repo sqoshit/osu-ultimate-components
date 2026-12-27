@@ -1,0 +1,299 @@
+/* Leave the native layer in place until the matching image loads. */
+.beatmapset-cover > img.vip-listing-cover[data-ready] {
+    display: block !important;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: var(--vip-ui-artwork-fit, cover);
+    object-position: var(--vip-ui-artwork-position, 50% 50%);
+    border-radius: inherit;
+    pointer-events: none;
+}
+/* A layout read can start the native image-set before the observer sees a
+   newly inserted card. Use one image source in managed card lists. */
+body.oep-custom-beatmap-cards [data-vip-managed-covers] .beatmapset-panel__cover-col > .beatmapset-cover:not([data-vip-native-cover])::before,
+.beatmapset-cover:has(> img.vip-listing-cover[data-ready])::before {
+    background-image: none !important;
+}
+
+/* Independent beatmap card style, metadata and difficulty badges. */
+
+        :is(.user-home__right-sidebar, .vip-home-stats) .user-home-beatmapset {
+            margin-inline: 0;
+            padding-inline-start: 0;
+        }
+
+        /* Keep the date and nomination state visible independently of the counters. */
+        body .beatmapset-panel[data-vip-bmcard-stats] {
+            --stats-opacity: 1 !important;
+        }
+        .beatmapset-panel[data-vip-bmcard-stats="0"] :is(
+            .beatmapset-panel__stats-item--play-count,
+            .beatmapset-panel__stats-item--favourite-count
+        ) {
+            display: none !important;
+        }
+        /* Share card and menu styling across search, profiles, daily challenges and rooms. */
+        body.oep-custom-beatmap-cards[data-vip-theme-key="/beatmapsets"],
+        :where(html[data-vip-route-family="profile"]) body.oep-custom-beatmap-cards .user-profile-pages,
+        body.oep-custom-beatmap-cards :is(.search-result--beatmapset, .rankings-beatmapsets--daily-challenge),
+        :where(html[data-vip-theme-key^="/multiplayer/rooms/"]) body.oep-custom-beatmap-cards .rankings-beatmapsets {
+            & .beatmapset-panel__mapper-link.js-usercard {
+                color: rgb(166, 200, 217) !important;
+            }
+            & .beatmapset-panel__mapper-link.js-usercard:hover,
+            & .beatmapset-panel__mapper-link.js-usercard:focus-visible {
+                color: rgb(205, 235, 250) !important;
+            }
+            & .beatmapset-panel,
+            & .beatmapset-panel--size-normal {
+                --bg: rgba(0, 0, 0, 0.3) !important;
+                --bg-hover: rgba(0, 0, 0, 0.3) !important;
+                background: rgba(0, 0, 0, 0.3) !important;
+                background-color: rgba(0, 0, 0, 0.3) !important;
+                background-image: none !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                border: 1px solid rgba(255, 255, 255, 0.05) !important;
+                border-radius: 8px !important;
+                box-shadow: none !important;
+                column-gap: 0 !important;
+                gap: 0 !important;
+                overflow: hidden !important;
+            }
+            /* Shade the thumbnail under the rounded info panel. Separate
+               play-button corner masks can leave a bright seam at fractional zoom. */
+            & .beatmapset-panel__play-container {
+                background-color: transparent;
+            }
+            & .beatmapset-panel__cover-col--play > .beatmapset-cover {
+                overflow: clip;
+                mask-image: linear-gradient(black, black);
+                /* On desktop the outer panel clips the full-height thumbnail.
+                   Mobile has an extra stats row below it. */
+                @media (min-width: 900px) {
+                    inset-block: -2px;
+                    height: auto;
+                }
+            }
+            & .beatmapset-panel__cover-col--play > .beatmapset-cover::after {
+                content: "";
+                position: absolute;
+                inset: -2px;
+                background-color: var(--play-bg);
+                pointer-events: none;
+            }
+            & .beatmapset-panel__info {
+                background: rgba(0, 0, 0, 0.46) !important;
+                background-color: rgba(0, 0, 0, 0.46) !important;
+                background-image: none !important;
+                backdrop-filter: blur(10px) saturate(1.15) !important;
+                -webkit-backdrop-filter: blur(10px) saturate(1.15) !important;
+                box-shadow: none !important;
+            }
+            & .beatmapset-panel__content,
+            & .beatmapset-panel__cover-col--info {
+                background: transparent !important;
+                background-color: transparent !important;
+                background-image: none !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                border-left: none !important;
+                box-shadow: none !important;
+            }
+            & .beatmapset-panel:hover .beatmapset-panel__info {
+                background: rgba(0, 0, 0, 0.56) !important;
+                background-color: rgba(0, 0, 0, 0.56) !important;
+                backdrop-filter: blur(10px) saturate(1.15) !important;
+                -webkit-backdrop-filter: blur(10px) saturate(1.15) !important;
+            }
+            /* Keep osu!'s moving corner masks and desktop overflow on the menu container. */
+            & .beatmapset-panel__menu-container {
+                background: rgb(30, 26, 41) !important;
+                background-color: rgb(30, 26, 41) !important;
+                background-image: none !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                border-radius: 0 8px 8px 0 !important;
+                box-shadow: none !important;
+            }
+            & .beatmapset-panel:hover .beatmapset-panel__menu-container {
+                background: var(--vip-map-menu-bg, rgb(35, 31, 48)) !important;
+                background-color: var(--vip-map-menu-bg, rgb(35, 31, 48)) !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+            & .beatmapset-panel__mobile-expand {
+                background: rgb(30, 26, 41) !important;
+                background-color: rgb(30, 26, 41) !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                border-radius: 8px !important;
+                clip-path: inset(0 round 8px) !important;
+                overflow: hidden !important;
+            }
+            & .beatmapset-panel:hover .beatmapset-panel__mobile-expand {
+                background: rgb(35, 31, 48) !important;
+                background-color: rgb(35, 31, 48) !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+            & .beatmapset-panel__menu {
+                background: transparent !important;
+                background-color: transparent !important;
+                border-radius: 0 8px 8px 0 !important;
+                clip-path: none !important;
+                overflow: hidden !important;
+                box-shadow: none !important;
+            }
+            & .beatmapset-panel__menu-item {
+                background: transparent !important;
+                background-color: transparent !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+            }
+            & .beatmapset-panel__menu-item:first-child {
+                border-top-left-radius: 0 !important;
+                border-top-right-radius: 8px !important;
+            }
+            & .beatmapset-panel__menu-item:last-child {
+                border-bottom-left-radius: 0 !important;
+                border-bottom-right-radius: 8px !important;
+            }
+            & .beatmapset-panel__content::before,
+            & .beatmapset-panel__content::after,
+            & .beatmapset-panel__menu::before,
+            & .beatmapset-panel__menu::after {
+                background: transparent !important;
+                background-color: transparent !important;
+                background-image: none !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+        }
+        /* Blur the artwork itself, so a moving page background does not
+           repaint every thumbnail in a profile or multiplayer room. */
+        html[data-vip-route-family="profile"] body.oep-custom-beatmap-cards [data-page-id="beatmaps"],
+        html body.oep-custom-beatmap-cards :is(.search-result--beatmapset, .rankings-beatmapsets--daily-challenge),
+        html[data-vip-theme-key^="/multiplayer/rooms/"] body.oep-custom-beatmap-cards .rankings-beatmapsets {
+            & .beatmapset-panel__cover-col--info {
+                overflow: hidden;
+                border-radius: 9px 0 0 9px;
+            }
+            & .beatmapset-panel__cover-col--info > .beatmapset-cover {
+                inset: -12px;
+                width: auto;
+                height: auto;
+                filter: blur(10px) saturate(1.15);
+            }
+            & .beatmapset-panel .beatmapset-panel__info {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+        }
+        /* Match search cards: the thumbnail column is 10px wider than the
+           play area. Keep the tint aligned and fill both 9px inner corners. */
+        html[data-vip-route-family="profile"] body.oep-custom-beatmap-cards .user-profile-pages,
+        html body.oep-custom-beatmap-cards :is(.search-result--beatmapset, .rankings-beatmapsets--daily-challenge),
+        html[data-vip-theme-key^="/multiplayer/rooms/"] body.oep-custom-beatmap-cards .rankings-beatmapsets {
+            & .beatmapset-panel__cover-col--play > .beatmapset-cover { width: calc(100% + 9px); }
+            & .beatmapset-panel__play-container { box-sizing: content-box; padding-inline: 5px; }
+        }
+        /* Use the compact card's stat order on large cards as well. */
+        .beatmapset-panel--size-extra .beatmapset-panel__info-row--stats {
+            --stats-grid-template: "hype nominations play-count favourite-count date" / auto auto auto auto auto;
+        }
+        /* The header badge's baseline margin would squeeze the card's stats row. */
+        .beatmapset-panel__info-row--extra .vip-bmcard-sr-badge {
+            display: flex;
+            align-items: center;
+        }
+        .beatmapset-panel__info:has(.vip-bmcard-sr-badge) .beatmapset-panel__info-row--stats {
+            flex-shrink: 0;
+            line-height: 1.2;
+        }
+        body .vip-bmcard-meta-row {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: 6px;
+            font-size: 11px;
+            color: hsla(var(--hsl-c1), 0.85);
+            line-height: 1;
+            white-space: nowrap;
+            vertical-align: baseline;
+        }
+        body .vip-bmcard-meta-row::before {
+            content: "·";
+            opacity: 0.55;
+        }
+        body .vip-bmcard-meta-row__chunk {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+        body .vip-bmcard-meta-row__chunk + .vip-bmcard-meta-row__chunk::before {
+            content: "·";
+            margin-right: 4px;
+            opacity: 0.5;
+        }
+        body.oep-custom-beatmap-cards {
+            --vip-map-menu-bg: rgb(35, 31, 48);
+        }
+        /* Let the native ::before fill the corners behind the cover and menu.
+           Keep the lower edge unclipped while the popup is attached. */
+        html body.oep-custom-beatmap-cards .beatmapset-panel.beatmapset-panel--beatmaps-popup-visible {
+            background: var(--vip-map-menu-bg) !important;
+            border-color: var(--vip-map-menu-bg) !important;
+            border-radius: 8px 8px 0 0 !important;
+        }
+        html body.oep-custom-beatmap-cards .beatmapset-panel--beatmaps-popup-visible .beatmapset-panel__menu-container {
+            background: var(--vip-map-menu-bg) !important;
+        }
+        body.oep-custom-beatmap-cards .beatmaps-popup {
+            background: var(--vip-map-menu-bg) !important;
+            border: 0 !important;
+            border-radius: 0 0 12px 12px !important;
+            /* Bridge fractional rounding at the seam and keep the soft shadow off the card. */
+            box-shadow: 0 -1px var(--vip-map-menu-bg), 0 16px 36px rgba(0, 0, 0, 0.45) !important;
+            clip-path: inset(-1px -72px -72px);
+            padding: 0 0 8px !important;
+        }
+        body.oep-custom-beatmap-cards .beatmaps-popup::before {
+            border: none !important;
+            box-shadow: none !important;
+            background: transparent !important;
+        }
+        body.oep-custom-beatmap-cards .beatmaps-popup__content {
+            padding: 8px 10px !important;
+            grid-gap: 6px !important;
+        }
+        body.oep-custom-beatmap-cards .beatmaps-popup__group {
+            grid-gap: 4px !important;
+        }
+        body.oep-custom-beatmap-cards .beatmaps-popup-item {
+            border-radius: 8px !important;
+            padding: 6px 10px !important;
+            transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease !important;
+            color: hsla(var(--hsl-c1), 0.95) !important;
+            text-decoration: none !important;
+        }
+        body.oep-custom-beatmap-cards .beatmaps-popup-item:hover,
+        body.oep-custom-beatmap-cards .beatmaps-popup-item:focus-visible {
+            background: linear-gradient(90deg, rgba(255, 102, 170, 0.12), rgba(255, 102, 170, 0.02)) !important;
+            transform: translateX(4px);
+            text-decoration: none !important;
+            box-shadow: inset 3px 0 0 #ff66aa !important;
+        }
+        body.oep-custom-beatmap-cards .beatmaps-popup-item .beatmap-icon {
+            color: rgba(255, 255, 255, 0.85) !important;
+        }
+        body.oep-custom-beatmap-cards .beatmaps-popup-item .beatmap-list-item__version {
+            color: hsla(var(--hsl-c1), 0.98) !important;
+            font-weight: 500 !important;
+        }
+        body.oep-custom-beatmap-cards .beatmaps-popup-item:hover .beatmap-list-item__version {
+            text-decoration: none !important;
+        }
+    

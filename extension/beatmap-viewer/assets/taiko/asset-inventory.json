@@ -1,0 +1,103 @@
+{
+  "repository": "https://github.com/ppy/osu-resources",
+  "revision": "e4010bddabce61374aacfa676d0175d5788b14b4",
+  "licence": "CC BY-NC 4.0",
+  "assets": [
+    {
+      "file": "pippidonclear0.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonclear0.png",
+      "sha256": "13242c50db18cef1f7c27b01b67e450c22793037f00f90e1c27a7be0315fa8b4",
+      "width": 362,
+      "height": 340,
+      "pixelRatio": 1
+    },
+    {
+      "file": "pippidonclear1.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonclear1.png",
+      "sha256": "8974977c9306b7e9936923d211c63b6d36dbd39fa9ef95954764509de2f1b64c",
+      "width": 278,
+      "height": 324,
+      "pixelRatio": 1
+    },
+    {
+      "file": "pippidonclear2.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonclear2.png",
+      "sha256": "2d4a714a95f4fe9fed82f78ca9302f05b59c4d25c28532ae318b9ccbb77b01ba",
+      "width": 387,
+      "height": 340,
+      "pixelRatio": 1
+    },
+    {
+      "file": "pippidonclear3.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonclear3.png",
+      "sha256": "5d6f52335348a56b24c50f28e67c13c89ef542e7bad3fb6d2c7ad46eb21ed367",
+      "width": 280,
+      "height": 320,
+      "pixelRatio": 1
+    },
+    {
+      "file": "pippidonclear4.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonclear4.png",
+      "sha256": "9861bc6427bf118da5ef1b728020ca0f888eeec2efaf52aa7dd49eca8df54dc6",
+      "width": 362,
+      "height": 340,
+      "pixelRatio": 1
+    },
+    {
+      "file": "pippidonclear5.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonclear5.png",
+      "sha256": "3240782dba5d449243ef72cf1060bd7718aefa9e064e478c7e101ebda1f35408",
+      "width": 422,
+      "height": 353,
+      "pixelRatio": 1
+    },
+    {
+      "file": "pippidonclear6.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonclear6.png",
+      "sha256": "b25fcf1544c6ba4b8efeab1ebbb4c6701cce5823b3be31779f92a6e97c1e6dc6",
+      "width": 407,
+      "height": 426,
+      "pixelRatio": 1
+    },
+    {
+      "file": "pippidonidle0.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonidle0.png",
+      "sha256": "02c563abbe5eee08a07007e6603110e60b7e412bd1ccde93186e62f6a347b45d",
+      "width": 365,
+      "height": 335,
+      "pixelRatio": 1
+    },
+    {
+      "file": "pippidonidle1.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonidle1.png",
+      "sha256": "4a14cc5719fb5d127d8523af80e2726d60bd084bfd636a55a149700089be8c43",
+      "width": 365,
+      "height": 344,
+      "pixelRatio": 1
+    },
+    {
+      "file": "pippidonkiai0.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonkiai0.png",
+      "sha256": "2a71d395f9147ea723c3a4ddd914100097bc804bde3542ffe07450d29c6b142f",
+      "width": 392,
+      "height": 348,
+      "pixelRatio": 1
+    },
+    {
+      "file": "pippidonkiai1.png",
+      "source": "osu.Game.Resources/Skins/Legacy/pippidonkiai1.png",
+      "sha256": "3ef0b6ea23d8a9b820b91610bd04eca7f95157aef4c54dcad4ef9bf789431ef5",
+      "width": 377,
+      "height": 346,
+      "pixelRatio": 1
+    },
+    {
+      "file": "taiko-glow@2x.png",
+      "source": "osu.Game.Resources/Skins/Legacy/taiko-glow@2x.png",
+      "sha256": "1e5fe0c7302ecbe931e92453940a026b03e65700ff7c222b92b2dacb2775eac8",
+      "width": 464,
+      "height": 464,
+      "pixelRatio": 2
+    }
+  ]
+}

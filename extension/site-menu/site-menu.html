@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Osu! ultimate</title>
+<link rel="stylesheet" href="../shared/settings/controls.css">
+<link rel="stylesheet" href="../shared/settings/range.css">
+<link rel="stylesheet" href="site-menu.css">
+</head>
+<body class="site-menu site-menu-loading">
+    <div class="glass-container">
+        <div class="header">
+            <div class="settings-brand"><h2>Osu! ultimate</h2><span id="extension-version" aria-label="Extension version"></span></div>
+            <div class="site-utils-heading">
+                <button type="button" class="close-btn" id="close-utils">←</button>
+                <span id="site-utils-category-icon" class="site-utils-category-icon" aria-hidden="true"></span>
+                <h3 id="lbl-utils-title"></h3>
+            </div>
+            <nav class="site-top-nav"><button class="site-nav-btn" type="button" id="site-nav-bug">Bug report</button><button class="site-nav-btn" type="button" id="site-nav-notifications">Notifications<span class="notification-count" id="notification-count">0</span></button><button class="site-nav-btn" type="button" id="site-nav-news">News<span class="header-news-button__badge" id="news-new-badge" aria-hidden="true" hidden="">NEW</span></button></nav>
+            <div class="header-controls">
+                <div class="site-language">
+                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                        <circle cx="12" cy="12" r="9.5"/>
+                        <ellipse cx="12" cy="12" rx="4" ry="9.5"/>
+                        <path d="M2.5 12h19"/>
+                    </svg>
+                    <select class="lang-select" id="lang-select" aria-label="Language">
+                        <option value="en" lang="en">English</option>
+                        <option value="de" lang="de">Deutsch</option>
+                        <option value="pl" lang="pl">Polski</option>
+                        <option value="ua" lang="uk">Українська</option>
+                        <option value="zh" lang="zh">中文</option>
+                        <option value="ja" lang="ja">日本語</option>
+                    </select>
+                </div>
+                <button type="button" id="site-layout">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M4 12h16m-7-7 7 7-7 7"/>
+                    </svg>
+                </button>
+                <div class="status-box">
+                    <div class="status-text">
+                        <div class="status-dot"></div>
+                        <span id="status-text" aria-live="polite">Перевірка…</span>
+                        <button id="btn-extension-power" type="button" role="switch" aria-label="Extension power" aria-checked="true" disabled>
+                        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+                            <path d="M8 1.7v5.1M4.2 3.8a5.5 5.5 0 1 0 7.6 0"/>
+                        </svg>
+                    </button>
+                    </div>
+                    <button class="btn-login" id="btn-login" type="button">УВІЙТИ</button>
+                </div>
+            </div>
+            <div class="site-window-actions">
+                <button class="site-close" type="button" id="site-close">×</button>
+            </div>
+        </div>
+        <div class="content">
+            <p id="extension-power-message" role="status" hidden=""></p>
+        <div class="site-dashboard"><section class="site-backgrounds"><div class="input-group">
+                <div class="bg-online-card"><h2 class="site-bg-heading" id="site-online-heading"></h2>
+                    <div class="bg-online-row">
+                        <div class="bg-url-wrap" id="bg-url-wrap">
+                            <input type="file" id="bg-file-input" accept="image/*,video/*" hidden="">
+                        <div class="site-public-box"><div class="site-public-preview" aria-hidden="true"></div><button type="button" class="bg-upload-btn" id="btn-bg-upload" title="Upload file">
+                                <span class="bg-upload-btn__icon" aria-hidden="true">📂</span>
+                                <span class="bg-upload-btn__text" id="lbl-bg-upload">Upload file</span>
+                            </button><div class="site-public-fields"><label class="site-direct-link" for="input-url"><span class="site-direct-link-label"></span><input type="text" id="input-url" class="input-url" placeholder="https://..."></label><label class="bg-nsfw-option" for="input-bg-nsfw">
+                        <span class="bg-nsfw-option__inner">
+                            <span class="bg-nsfw-option__text">
+                                <span class="bg-nsfw-option__label" id="lbl-bg-nsfw">NSFW / 18+ content</span>
+                                <span class="bg-nsfw-option__hint" id="lbl-bg-nsfw-hint">Other users will see a warning instead of this profile background.</span>
+                            </span>
+                            <input type="checkbox" id="input-bg-nsfw">
+                        </span>
+                    </label></div></div><button class="site-gallery-button" type="button" id="site-gallery-button">Open preset background gallery</button></div>
+                    </div>
+                    <p id="background-host-warning" hidden></p>
+                        <span class="bg-upload-status" id="bg-upload-status" hidden=""></span>
+                </div>
+                <div class="local-bg-card" id="local-bg-card"><div class="site-private-header">
+                        <h2 class="site-bg-heading" id="site-local-heading"></h2>
+                        <span id="site-local-note"></span>
+                    </div>
+                    <div class="local-bg-card__controls">
+                        <div class="local-bg-card__preview" id="local-bg-preview" aria-hidden="true">▧</div>
+                        <button type="button" class="local-bg-card__button" id="btn-local-bg">
+                            <span id="lbl-local-bg-choose">Choose local image</span>
+                        </button>
+                        <button type="button" class="local-bg-card__button local-bg-card__button--clear" id="btn-local-bg-clear" title="Remove local background" disabled="">×</button>
+                        <input type="file" id="local-bg-file-input" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" hidden="">
+                    <label class="switch site-local-switch" title="Enable local background">
+                            <input type="checkbox" id="toggle-local-bg" disabled="">
+                            <span class="slider"></span>
+                        </label></div>
+                <span class="local-bg-card__hint local-bg-card__status" id="local-bg-status" role="status">Stored only in this browser — never uploaded.</span></div>
+            </div></section><section class="site-settings"><h1 class="site-section-heading" id="site-settings-heading"></h1><div class="site-tiles"><button class="site-setting-tile site-setting-tile--profile" type="button" id="site-tile-profile"></button><button class="site-setting-tile site-setting-tile--beatmap" type="button" id="site-tile-beatmap"></button><button class="site-setting-tile site-setting-tile--addons" type="button" id="site-tile-addons"></button><button class="site-setting-tile site-setting-tile--other" type="button" id="site-tile-other"></button></div><div class="site-other-content site-dashboard-other"><button id="btn-vip" class="btn-secondary"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 21 3.5 12.5C-2 6 6 0 12 6c6-6 14 0 8.5 6.5Z"/></svg> <span id="lbl-vip-btn">Support us</span></button><div class="stats-bar">
+            <a id="link-site" class="stats-link" href="#" rel="noopener noreferrer" title="Osu! ultimate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18"></path><path d="M12 3a14 14 0 0 1 0 18"></path><path d="M12 3a14 14 0 0 0 0 18"></path></svg>
+                <span id="lbl-link-site">Сайт</span>
+            </a>
+            <div class="site-info">
+                <span><span id="lbl-total">Акаунти osu!:</span> <span id="stat-total">—</span></span>
+                <div class="site-developers">
+                    <span><span id="lbl-dev">Dev:</span> <a id="link-dev" href="#">rafaelo</a></span>
+                    <span><span id="lbl-junior-dev"></span> <a href="https://osu.ppy.sh/users/3350012" target="_blank" rel="noopener noreferrer">S1nder</a></span>
+                </div>
+            </div>
+            <a id="link-discord" class="stats-link discord" href="#" rel="noopener noreferrer" title="Discord">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.07.07 0 0 0-.073.034c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.07.07 0 0 0-.073-.035 19.74 19.74 0 0 0-4.885 1.515.063.063 0 0 0-.03.025C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.1 13.1 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.292a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.3 12.3 0 0 1-1.873.893.077.077 0 0 0-.041.105c.36.698.772 1.362 1.225 1.994a.076.076 0 0 0 .084.028 19.84 19.84 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.548-13.66a.061.061 0 0 0-.03-.026zM8.02 15.331c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.974 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.095 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"></path></svg>
+                <span id="lbl-link-discord">Discord</span>
+            </a>
+        </div></div><p class="site-autosave-status" role="status" hidden=""></p></section></div></div>
+        <div id="modal-notifications" class="settings-modal">
+            <button type="button" class="close-btn" id="close-notifications">×</button>
+            <h3 id="lbl-notifications-title">Notifications</h3>
+            <div class="notifications-list" id="notifications-content">Loading...</div>
+            <button id="btn-support-chat" class="btn-secondary" type="button" style="margin-top:8px; flex:0 0 auto;">💬 <span id="lbl-support-chat-btn">Чат підтримки</span></button>
+            <button id="btn-mark-notifications" class="btn btn-save" style="margin-top: 12px;">MARK READ</button>
+        </div>
+        <div id="modal-utils" class="settings-modal">
+            <div class="site-page-navigation" hidden>
+                <button type="button" id="site-visit-page">
+                    <span></span>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </button>
+                <div id="site-visit-status" role="status" hidden></div>
+            </div>
+            <div class="site-category-extras" hidden>
+                <section class="site-appearance" aria-labelledby="site-appearance-title">
+                    <h4 class="site-detail-heading" id="site-appearance-title"></h4>
+                    <div class="toggles-group">
+                        <div class="toggle-row">
+                            <span id="lbl-toggle-bg">Кастомний фон</span>
+                            <label class="switch"><input type="checkbox" id="toggle-bg" aria-labelledby="lbl-toggle-bg" checked><span class="slider"></span></label>
+                        </div>
+                        <div class="toggle-row">
+                            <span id="lbl-toggle-style">Кастомний UI</span>
+                            <label class="switch"><input type="checkbox" id="toggle-style" aria-labelledby="lbl-toggle-style" checked><span class="slider"></span></label>
+                        </div>
+                        <div class="toggle-row toggle-row--panel-blur">
+                            <span id="lbl-toggle-panel-blur">Блюр панелей</span>
+                            <label class="switch"><input type="checkbox" id="toggle-panel-blur" aria-labelledby="lbl-toggle-panel-blur"><span class="slider"></span></label>
+                        </div>
+                        <div class="slider-row">
+                            <label id="lbl-opacity" for="input-opacity">НЕПРОЗОРІСТЬ</label>
+                            <input class="vip-setting-range" type="range" id="input-opacity" min="0" max="100" value="60">
+                            <span class="slider-value" id="opacity-value">60%</span>
+                        </div>
+                        <div class="slider-row">
+                            <label id="lbl-blur" for="input-blur">РОЗМИТТЯ ФОНУ</label>
+                            <input class="vip-setting-range" type="range" id="input-blur" min="0" max="20" value="0">
+                            <span class="slider-value" id="blur-value">0px</span>
+                        </div>
+                        <div class="slider-row">
+                            <label id="lbl-bg-opacity" for="input-bg-opacity">ЗАТЕМНЕННЯ ФОНУ</label>
+                            <input class="vip-setting-range" type="range" id="input-bg-opacity" min="0" max="100" value="0">
+                            <span class="slider-value" id="bg-opacity-value">0%</span>
+                        </div>
+                    </div>
+                </section>
+                <section aria-labelledby="site-other-profiles-title">
+                    <h4 class="site-detail-heading" id="site-other-profiles-title"></h4>
+                    <div class="toggles-group">
+                        <div class="toggle-row">
+                            <span id="lbl-toggle-my-bg-everywhere">Мій фон усюди</span>
+                            <label class="switch"><input type="checkbox" id="toggle-my-bg-everywhere" aria-labelledby="lbl-toggle-my-bg-everywhere"><span class="slider"></span></label>
+                        </div>
+                        <div class="toggle-row">
+                            <span id="lbl-my-bg-all-settings">Мої налаштування усюди</span>
+                            <label class="switch"><input type="checkbox" id="toggle-my-bg-all-settings" aria-labelledby="lbl-my-bg-all-settings"><span class="slider"></span></label>
+                        </div>
+                        <div class="toggle-row toggle-row--random-profile-bg">
+                            <span id="lbl-toggle-random-profile-bg">Випадковий фон для профілів, у яких не встановлено власний фон</span>
+                            <label class="switch"><input type="checkbox" id="toggle-random-profile-bg" aria-labelledby="lbl-toggle-random-profile-bg"><span class="slider"></span></label>
+                        </div>
+                    </div>
+                </section>
+            </div>
+            <div id="utils-list"></div>
+            <section id="site-gallery" aria-labelledby="lbl-utils-title" hidden></section>
+        </div>
+        <div id="modal-bug" class="settings-modal">
+            <button type="button" class="close-btn" id="close-bug">×</button>
+            <h3 id="lbl-bug-title">Повідомити про баг</h3>
+            <textarea id="bug-text" placeholder="Опишіть проблему тут..."></textarea>
+            <input type="file" id="bug-file-input" accept="image/*" class="force-hidden" hidden="">
+            <div class="attach-bar">
+                <button id="btn-bug-attach" type="button" class="btn-attach">📎 <span id="lbl-bug-attach">Прикріпити фото</span></button>
+                <div id="bug-attach-preview" class="attach-preview" style="display:none;">
+                    <img id="bug-attach-thumb" src="" alt="">
+                    <span id="bug-attach-status">…</span>
+                    <span class="clear-attach" id="bug-attach-clear">×</span>
+                </div>
+            </div>
+            <button id="btn-submit-bug" class="btn btn-save">НАДІСЛАТИ</button>
+            <div id="bug-msg" role="status"></div>
+        </div>
+        <div id="modal-support" class="settings-modal">
+            <button type="button" class="close-btn" id="close-support">×</button>
+            <div class="support-title-row">
+                <h3 id="lbl-support-title">💬 Чат з підтримкою</h3>
+            </div>
+            <div class="support-info-banner" id="support-info-banner">
+                <b>Розкажіть про проблему з оплатою підписки</b> — адміністратор побачить ваше повідомлення в адмін-панелі та відповість тут.
+            </div>
+            <div id="support-status-line" class="support-status-line" style="display:none;">
+                <span id="support-status-label">Статус:</span><span id="support-status-pill" class="pill open">open</span>
+            </div>
+            <div id="support-login-required" class="support-login-required" style="display:none;">
+                🔒 Спочатку увійдіть через osu!, щоб написати в підтримку.
+            </div>
+            <div id="support-messages" class="support-messages-box" style="display:none;">
+                <div class="support-empty" id="support-empty-text">Повідомлень ще немає. Напишіть перше нижче 👇</div>
+            </div>
+            <div id="support-input-wrap" class="support-input-wrap" style="display:none;">
+                <div class="support-input-row">
+                    <textarea id="support-text" placeholder="Опишіть проблему з оплатою..." maxlength="2000"></textarea>
+                    <button id="btn-support-send" type="button">Надіслати</button>
+                </div>
+                <input type="file" id="support-file-input" accept="image/*" class="force-hidden" hidden="">
+                <div class="attach-bar">
+                    <button id="btn-support-attach" type="button" class="btn-attach">📎 <span id="lbl-support-attach">Прикріпити фото</span></button>
+                    <div id="support-attach-preview" class="attach-preview" style="display:none;">
+                        <img id="support-attach-thumb" src="" alt="">
+                        <span id="support-attach-status">…</span>
+                        <span class="clear-attach" id="support-attach-clear">×</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div id="bg-crop-modal" class="bg-crop-modal" hidden="" aria-hidden="true">
+        <div class="bg-crop-panel" role="dialog" aria-modal="true" aria-labelledby="lbl-bg-crop-title">
+            <div class="bg-crop-header">
+                <div>
+                    <h3 id="lbl-bg-crop-title">Обрізати фото</h3>
+                    <p id="lbl-bg-crop-sub">Пересунь і зміни рамку, потім завантаж обрізане фото.</p>
+                </div>
+                <button type="button" class="bg-crop-icon-btn" id="btn-bg-crop-close" aria-label="Close">✕</button>
+            </div>
+            <div class="bg-crop-stage" id="bg-crop-stage">
+                <img id="bg-crop-image" alt="">
+                <div class="bg-crop-box" id="bg-crop-box">
+                    <span class="bg-crop-grid-v one"></span>
+                    <span class="bg-crop-grid-v two"></span>
+                    <span class="bg-crop-handle" data-handle="nw"></span>
+                    <span class="bg-crop-handle" data-handle="ne"></span>
+                    <span class="bg-crop-handle" data-handle="sw"></span>
+                    <span class="bg-crop-handle" data-handle="se"></span>
+                </div>
+            </div>
+            <div class="bg-crop-footer">
+                <button type="button" class="bg-crop-btn secondary" id="btn-bg-crop-reset">Скинути</button>
+                <div class="bg-crop-actions">
+                    <button type="button" class="bg-crop-btn secondary" id="btn-bg-crop-cancel">Скасувати</button>
+                    <button type="button" class="bg-crop-btn primary" id="btn-bg-crop-apply">Обрізати й завантажити</button>
+                </div>
+            </div>
+        </div>
+    </div>
+<script src="../shared/settings-schema.js"></script>
+    <script src="../background/background-rules.js"></script>
+    <script type="module" src="site-menu.js"></script>
+</body>
+</html>

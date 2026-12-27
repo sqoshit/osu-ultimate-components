@@ -1,0 +1,387 @@
+/* Independent profile score utilities. Controlled by their own settings. */
+            /* Keep the sortable placeholder the same height as the score. */
+            :where(html[data-vip-route-family="profile"]) .play-detail-list:has(.play-detail[data-oep-score-card-ready="1"]) .ui-sortable-placeholder,
+            html[data-vip-route-family="profile"] .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) {
+                margin-bottom: 6px !important;
+                border: none !important;
+            }
+            /* The gradient and cover already fill the row. Avoid a separate blur surface per score. */
+            html[data-vip-route-family="profile"] .play-detail-list .play-detail[data-oep-score-card-ready="1"] {
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) {
+                background-color: rgba(255, 255, 255, 0.03) !important;
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                position: relative;
+                isolation: isolate;
+                border-radius: 10px !important;
+                overflow: visible !important;
+            }
+            /* The menu can replace the row's classes. Keep the two layers in
+               one clip so fractional zoom can't expose an untinted edge. */
+            :where(html[data-vip-route-family="profile"]) .play-detail > .oep-score-cover-clip {
+                position: absolute;
+                inset: 0;
+                z-index: -1;
+                pointer-events: none;
+                overflow: hidden;
+                border-radius: inherit;
+                /* Composite both layers before antialiasing the rounded corners. */
+                mask-image: linear-gradient(black, black);
+            }
+            :where(html[data-vip-route-family="profile"]) .oep-score-cover-clip > img.oep-score-cover-bg-layer[data-ready] {
+                display: block !important;
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+            html.vip-glass-enabled[data-vip-route-family="profile"] .beatmap-playcount > img.vip-playcount-cover[data-ready] {
+                display: block !important;
+                position: absolute;
+                object-fit: cover;
+                pointer-events: none;
+                border-radius: inherit;
+                z-index: -2;
+                inset: -12px;
+                width: calc(100% + 24px);
+                height: calc(100% + 24px);
+                filter: blur(7px);
+            }
+            :where(html[data-vip-route-family="profile"]) .oep-score-cover-clip::after {
+                content: "";
+                position: absolute;
+                inset: -2px;
+                background: linear-gradient(90deg, rgba(12, 16, 22, 0.72), rgba(12, 16, 22, 0.48) 50%, rgba(12, 16, 22, 0.72));
+                transition: box-shadow .2s ease;
+            }
+            /* The cover hides the site's background-color change. Paint above it, below the text. */
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:hover > .oep-score-cover-clip::after,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not(.oep-score-cover-bg, [data-oep-score-card-ready="1"], [data-oep-ranks-card-bg], .osu-expert-score-card):hover {
+                box-shadow: inset 0 0 0 100vmax rgba(255, 255, 255, 0.075) !important;
+            }
+            /* Utilities -> Top-play beatmap background OFF.
+               Covers this extension's current cards plus legacy/osu!expert+
+               image layers, so the switch controls the actual visible result. */
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]),
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail[data-oep-ranks-card-bg],
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail.osu-expert-score-card {
+                background-image: none !important;
+                --oep-score-cover-bg: none !important;
+                --oep-ranks-card-bg: none !important;
+                --oep-ranks-card-cover: none !important;
+            }
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail .oep-score-cover-clip,
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail .oep-score-cover-bg-layer,
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail .oep-card-bg-img,
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail .osu-expert-score-card__img,
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail [class*="card-bg-img"] {
+                display: none !important;
+                opacity: 0 !important;
+                visibility: hidden !important;
+            }
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail[data-oep-ranks-card-bg]::before,
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail[data-oep-ranks-card-bg]::after,
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail.osu-expert-score-card::before,
+            html:where([data-vip-route-family="profile"]).oep-top-bg-disabled .play-detail-list .play-detail.osu-expert-score-card::after {
+                background-image: none !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__group--top {
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__group--bottom {
+                flex: 0 0 auto !important;
+                max-width: max-content !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__group,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__group--top,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__group--bottom,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__detail,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__beatmap-and-time,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__score-detail,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__pp,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__score-detail-top-right,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__accuracy-and-weighted-pp,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__mods-pp {
+                --osu-expert-score-base-bg: transparent !important;
+                --osu-expert-score-pp-bg: transparent !important;
+                --osu-expert-score-stats-bg: transparent !important;
+                --bg: transparent !important;
+                --bg-main: transparent !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                backdrop-filter: none !important;
+                -webkit-backdrop-filter: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .oep-top-score-sr {
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+            /* Sortable tests the pointer against each row's border box. Include the
+               gutter in that box while keeping the cover and text in the same place. */
+            @media (min-width: 900px) {
+                /* Keep the native list, scroll anchors and lazy observers intact.
+                   Remember each measured height. The menu sits outside the row. */
+                @supports (overflow-clip-margin: 48px) and (contain-intrinsic-block-size: auto 44px) {
+                    :where(html[data-vip-route-family="profile"]) [data-page-id="top_ranks"]
+                    .play-detail-list > .play-detail[data-oep-score-card-ready="1"]:not(
+                        .play-detail--pin-sortable, .play-detail--active, .ui-sortable-helper,
+                        .ui-sortable-placeholder, :focus-within
+                    ) {
+                        content-visibility: auto;
+                        contain-intrinsic-block-size: auto 44px;
+                        overflow-clip-margin: 48px;
+                    }
+                }
+                html[data-vip-route-family="profile"] .play-detail-list .play-detail:is(.play-detail--pin-sortable, :has(.play-detail__sort-handle, .js-score-pin-sortable-handle, .play-detail__group--handle)) {
+                    --pin-sortable-handle-width: 40px;
+                    margin-left: calc(-1 * var(--pin-sortable-handle-width)) !important;
+                    border-left: var(--pin-sortable-handle-width) solid transparent !important;
+                    background-clip: padding-box !important;
+                    transition-property: background-color, box-shadow !important;
+                    overflow: visible !important;
+                    padding-left: 0 !important;
+                }
+                :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail :is(.play-detail__sort-handle, .js-score-pin-sortable-handle, .play-detail__group--handle):not(:is(.play-detail__sort-handle, .js-score-pin-sortable-handle, .play-detail__group--handle) *) {
+                    position: absolute !important;
+                    inset: 0 100% 0 auto !important;
+                    width: var(--pin-sortable-handle-width) !important;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    touch-action: none;
+                }
+            }
+
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__title,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) a.play-detail__title,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__artist,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__mapper,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) [class*="title"],
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) [class*="artist"] {
+                color: #ffffff !important;
+                text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9), 0 0 8px rgba(0, 0, 0, 0.7) !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__beatmap,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) a.play-detail__beatmap,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__version,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) a.play-detail__version,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) [class*="beatmap"]:not(.vip-star-rating) {
+                color: #e3b02a !important;
+                text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 6px rgba(0, 0, 0, 0.8) !important;
+                opacity: 1 !important;
+                visibility: visible !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) a.play-detail__title:hover,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) a.play-detail__beatmap:hover,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) a.play-detail__version:hover {
+                color: #ff66aa !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) .play-detail__time,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:is(.oep-score-cover-bg, [data-oep-score-card-ready="1"]) time {
+                color: rgba(255, 255, 255, 0.8) !important;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8) !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail.ui-sortable-helper {
+                transition: none !important;
+                pointer-events: none !important;
+            }
+
+            /* --- HIT STATS ROW + COMBO (з osu!Expert) --- */
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .play-detail__score-detail-top-right {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-end !important;
+                justify-content: center !important;
+                gap: 2px !important;
+                margin-left: 4px !important;
+                margin-right: 0 !important;
+                text-align: center !important;
+                min-width: max-content !important;
+                flex: 0 0 auto !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .play-detail__accuracy-and-weighted-pp {
+                display: inline-flex !important;
+                align-items: baseline !important;
+                justify-content: flex-end !important;
+                gap: 8px !important;
+                flex-wrap: nowrap !important;
+                width: auto !important;
+                margin: 0 !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-combo-inline {
+                font-size: 12px !important;
+                font-weight: 700 !important;
+                color: rgba(255, 255, 255, 0.92) !important;
+                font-variant-numeric: tabular-nums !important;
+                letter-spacing: 0.01em !important;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+                white-space: nowrap !important;
+                margin: 0 !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-combo-inline__num--full {
+                color: #7dff8a !important;
+                text-shadow: 0 0 8px rgba(125, 255, 138, 0.55), 0 1px 2px rgba(0, 0, 0, 0.5) !important;
+            }
+            /* Сховати білий "зважений" pp і рядок "зважено: XX%" — замість них показуємо combo + stats */
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail[data-vipos-stats]:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .play-detail__weighted-pp,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail[data-vipos-stats]:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .play-detail__pp-weight {
+                display: none !important;
+            }
+            /* Стискаємо score-detail і притискаємо до pp справа */
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .play-detail__score-detail {
+                margin-left: auto !important;
+                padding-right: 0 !important;
+                gap: 6px !important;
+            }
+            /* Фіксована мінімальна ширина pp+mods блоку */
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .play-detail__mods-pp {
+                flex: 0 0 auto !important;
+                justify-content: flex-end !important;
+                flex-wrap: nowrap !important;
+                overflow: visible !important;
+            }
+            @media (min-width: 700px) {
+                /* Combo and hit counts vary in length. Keep the adjacent mod column anchored. */
+                :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail[data-vipos-stats]:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .play-detail__score-detail-top-right {
+                    width: 164px !important;
+                    min-width: 164px !important;
+                    flex: 0 0 164px !important;
+                    font-variant-numeric: tabular-nums;
+                }
+                :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail[data-vipos-stats] .play-detail__mods {
+                    justify-content: flex-end !important;
+                    align-items: center !important;
+                }
+                :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail[data-vipos-stats] .play-detail__mods-pp .oep-pp-stack {
+                    flex: 0 0 80px !important;
+                    width: 80px !important;
+                }
+                :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .play-detail__pp {
+                    --desktop-width: 80px !important;
+                    width: 80px !important;
+                    min-width: 80px !important;
+                    padding-left: 16px !important;
+                    padding-right: 8px !important;
+                    text-align: right !important;
+                }
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail__pp.oep-pp-live-v19 {
+                color: #83dcff !important;
+                text-shadow: 0 0 10px rgba(86, 198, 255, 0.38) !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats {
+                display: inline-flex !important;
+                align-items: center !important;
+                gap: 2px !important;
+                font-size: 11px !important;
+                font-weight: 600 !important;
+                font-variant-numeric: tabular-nums !important;
+                letter-spacing: 0.02em !important;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55) !important;
+                white-space: nowrap !important;
+                padding: 0 !important;
+                min-width: 0 !important;
+                justify-content: center !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats__sep {
+                color: rgba(255, 255, 255, 0.30) !important;
+                font-weight: 500 !important;
+                margin: 0 1px !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats__val--300,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats__val--100,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats__val--50,
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats__val--miss {
+                display: inline-block !important;
+                min-width: 2ch !important;
+                text-align: center !important;
+                font-variant-numeric: tabular-nums !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats__val--300 { color: #66ccff !important; }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats__val--100 { color: #7dff8a !important; }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats__val--50  { color: #ffd85a !important; }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats__val--miss { color: #ff6170 !important; }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-score-stats__val--miss[data-zero="1"] { color: rgba(255, 255, 255, 0.45) !important; text-shadow: none !important; }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .play-detail__mods-pp .oep-pp-stack {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: flex-end !important;
+                justify-content: center !important;
+                gap: 2px !important;
+                line-height: 1 !important;
+                min-width: 0 !important;
+            }
+            /* The native PP background and its triangular edge span the whole row.
+               Overlay the estimate so toggling it cannot change that geometry. */
+            @media (min-width: 900px) {
+                :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .play-detail__group--bottom {
+                    align-self: stretch !important;
+                }
+                :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail:not([data-oep-ranks-card-bg]):not(.osu-expert-score-card) .oep-pp-stack {
+                    position: relative;
+                    align-self: stretch;
+                    flex: 0 0 80px;
+                }
+                :where(html[data-vip-route-family="profile"]) .play-detail-list .oep-pp-stack > .play-detail__pp {
+                    flex: 1 0 auto !important;
+                }
+                :where(html[data-vip-route-family="profile"]) .play-detail-list .oep-pp-stack > .oep-if-fc {
+                    position: absolute;
+                    inset: 4px 0 auto 8px;
+                    justify-content: center !important;
+                    z-index: 1;
+                    pointer-events: auto;
+                }
+                :where(html[data-vip-route-family="profile"]:not(.oep-if-fc-disabled)) .play-detail-list .oep-pp-stack > .oep-if-fc:not([hidden], .is-fc) ~ .play-detail__pp {
+                    padding-block: 13px 1px !important;
+                }
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail .oep-if-fc {
+                display: flex !important;
+                align-items: baseline !important;
+                justify-content: flex-end !important;
+                gap: 4px !important;
+                font-size: 10px !important;
+                font-weight: 700 !important;
+                white-space: nowrap !important;
+                font-variant-numeric: tabular-nums !important;
+                line-height: 1.1 !important;
+                text-transform: uppercase !important;
+                letter-spacing: 0.04em !important;
+                opacity: 0.9 !important;
+                order: -1 !important; /* гарантовано над pp у flex-стеку */
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail .oep-if-fc__label {
+                color: #ffd966 !important;
+                font-size: 9px !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail .oep-if-fc__val {
+                color: #fff !important;
+                text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6) !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail .oep-if-fc__val small {
+                font-size: 8px !important;
+                margin-left: 1px !important;
+                opacity: 0.75 !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail .oep-if-fc__est {
+                color: rgba(255,217,102,0.6) !important;
+                margin-left: 1px !important;
+                font-size: 8px !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail .oep-if-fc.is-fc {
+                display: none !important;
+            }
+            :where(html[data-vip-route-family="profile"]) .play-detail-list .play-detail .oep-if-fc.is-pending .oep-if-fc__val { color: rgba(255,255,255,0.4) !important; }
+            html:where([data-vip-route-family="profile"]).oep-if-fc-disabled .play-detail-list .play-detail .oep-if-fc { display: none !important; }
