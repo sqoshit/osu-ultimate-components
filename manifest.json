@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "Match Cost for osu!",
+  "version": "0.1.0",
+  "permissions": ["storage"],
+  "content_scripts": [
+    {"matches":["https://osu.ppy.sh/community/matches/*"],"world":"MAIN","run_at":"document_start","js":["content/bridges/match-cost-bridge.js"]},
+    {"matches":["https://osu.ppy.sh/community/matches/*"],"css":["features/match-cost/match-cost.css"],"js":["features/match-cost/match-cost-core.js","features/match-cost/match-cost.js"]}
+  ]
+}
