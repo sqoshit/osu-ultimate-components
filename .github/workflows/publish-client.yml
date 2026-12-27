@@ -1,0 +1,39 @@
+name: Verify and import browser client
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-client.yml']
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'sqoshit/osu-ultimate-components' && github.actor == 'sqoshit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Verify source, test and package both targets before publishing
+        shell: bash
+        run: |
+          set -euo pipefail
+          test ! -e extension
+          test ! -e docs
+          test ! -e tools
+          git diff --exit-code 2f06bb90fb372079f240aee30abf2b20c3a17737 HEAD -- . ':!.github'
+          git fetch --depth=1 origin 5b8bbbdce2f6218594a22402579477678b687db6
+          archive="$RUNNER_TEMP/client.zip"
+          git show 5b8bbbdce2f6218594a22402579477678b687db6:client-0.txt | tr -d '[:space:]' | base64 --decode > "$archive"
+          echo "3635df4ff18c37ba14c34ddc51b3be880e845d42671bac6b2008f09cc7ffd10b  $archive" | sha256sum --check
+          unzip -oq "$archive" 'extension/*' 'docs/*' 'tools/*' README.md NOTICE.md .gitignore
+          node test.mjs
+          node tools/build.mjs
+          (cd dist && sha256sum --check SHA256SUMS.txt)
+          git add -- extension docs tools README.md NOTICE.md .gitignore
+          test "$(git diff --cached --name-only | wc -l)" -eq 228
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Open the complete Osu! Ultimate browser client with Orbit skin, screenshots and browser builds'
+          git push origin HEAD:main
