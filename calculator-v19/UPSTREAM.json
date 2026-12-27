@@ -1,0 +1,6 @@
+{
+  "osu_commit": "b11b274d1cb5c22eabe9dba5df14fa1e4ecc4e6d",
+  "difficulty_version": 20260706,
+  "rosu_commit": "27a67242cad155a2767f5a25a423ca4ec3e3c274",
+  "status": "Validated: 558 standard attribute cases, 9684 standard PP/IF FC cases; 361 all-mode attribute cases, 4768 all-mode PP/IF FC cases against the pinned ppy/osu oracle; 1000 calculation and 5000 cache stress requests"
+}
