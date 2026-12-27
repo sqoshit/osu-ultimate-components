@@ -1,5 +1,7 @@
 # Osu! Ultimate • PP Engine v19 and Match Cost
 
+[Official website](https://viptob.pp.ua/) · [Chrome Web Store](https://chromewebstore.google.com/detail/osu-ultimate/pngnebjanagicnnjdggndebbmjmoopci) · [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/vip-osu-styler/)
+
 This repository contains two components extracted for standalone use from Osu! Ultimate 3.6.6. The PP engine is a new implementation for compatibility testing. It is not yet deployed to the store versions. Both calculator layouts, account features and backend services stay outside this repository.
 
 ## Run locally
