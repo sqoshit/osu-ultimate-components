@@ -312,9 +312,17 @@
             if (el.matches('.osu-page--notification-banners') && !el.childElementCount) return;
             if (el.closest('.nav2-header, .sticky-header, form[action*="/users/"][action*="/posts"]') ||
                 el.querySelector('.profile-info, .user-profile-pages, .beatmapsets, .beatmapset-header, .beatmapset-info, .page-extra, .beatmap-discussions-header-top, .beatmap-discussions-header-bottom, .beatmapset-discussions-toolbar, .beatmap-discussions, .beatmap-discussion-new-float')) return;
+            const winterGlass = eventTheme === 'new-year' && document.documentElement.classList.contains('vip-glass-enabled');
+            // The artist grid includes empty space below the sidebar. Frost only its cards.
+            if (winterGlass && el.matches('.osu-page--artist')) {
+                el.querySelectorAll('.artist__description, .artist-album, .artist__links-area')
+                    .forEach(card => add(card, 'surface'));
+                return;
+            }
+            // The checkout notice paints its own rounded gradient inside a transparent wrapper.
+            if (winterGlass && el.matches('.no-print:has(> .store-notice)')) return;
             // The transparent store wrapper extends below the rounded grid.
-            const grid = eventTheme === 'new-year' && document.documentElement.classList.contains('vip-glass-enabled')
-                && el.querySelector(':scope > :is(.store-products, .store-orders)');
+            const grid = winterGlass && el.querySelector(':scope > :is(.store-products, .store-orders)');
             add(grid || el, 'surface');
         });
         return panels;

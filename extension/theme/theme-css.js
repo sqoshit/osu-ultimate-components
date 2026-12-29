@@ -1208,28 +1208,103 @@ const UNIVERSAL_HEADER_TITLE_ALIGNMENT_CSS = globalThis.VipUiLayout?.css || '';
                 border: 1px solid rgba(255, 255, 255, 0.08) !important;
                 box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25) !important;
             }
-            .osu-page.osu-page--store .ui-slider {
-                margin: 60px 12px 24px 12px !important;
+            .osu-page.osu-page--store .store-supporter-tag .store-slider {
+                --price-surface: rgba(15, 15, 24, .88);
+                --price-width: min(156px, 42vw);
+                min-width: 0;
+                padding: 0 12px 14px;
+                background: rgba(10, 10, 18, .35);
+                border: 1px solid #ffffff1a;
+                border-radius: 14px;
+            }
+            .osu-page.osu-page--store .store-supporter-tag .ui-slider {
+                margin: 112px calc(var(--price-width) / 2) 22px !important;
                 height: 6px !important;
-                background: rgba(255, 255, 255, 0.08) !important;
+                background: #ffffff24 !important;
                 border: none !important;
-                border-radius: 3px !important;
+                border-radius: 6px !important;
                 position: relative !important;
             }
-            .osu-page.osu-page--store .ui-slider .ui-slider-range {
-                background: linear-gradient(90deg, rgba(255, 102, 170, 0.95), rgba(255, 68, 136, 0.95)) !important;
-                border-radius: 3px !important;
-                height: 100% !important;
+            .osu-page.osu-page--store .store-supporter-tag .ui-slider-range {
+                background: linear-gradient(90deg, #ff985e, #ff66aa) !important;
+                border-radius: inherit;
+                height: 100%;
             }
-            .osu-page.osu-page--store .ui-slider .ui-slider-handle {
+            .osu-page.osu-page--store .store-supporter-tag .ui-slider-handle {
+                box-sizing: border-box;
                 background: #ff66aa !important;
                 border: 2px solid #fff !important;
-                border-radius: 50% !important;
-                width: 18px !important;
-                height: 18px !important;
-                top: -7px !important;
-                box-shadow: 0 2px 8px rgba(255, 102, 170, 0.5) !important;
-                cursor: pointer !important;
+                border-radius: 50%;
+                width: 18px;
+                height: 18px;
+                top: -6px;
+                margin-left: -9px;
+                box-shadow: 0 2px 8px #ff66aa80;
+                cursor: grab;
+            }
+            .osu-page.osu-page--store .store-slider__fake-callout {
+                left: 50%;
+                bottom: calc(100% + 5px);
+                padding-bottom: 8px;
+            }
+            .osu-page.osu-page--store .store-slider__callout {
+                box-sizing: border-box;
+                width: var(--price-width);
+                background: var(--price-surface);
+                box-shadow: inset 0 0 0 1px #ff995e55, 0 5px 16px #0003;
+                border-radius: 12px;
+                color: white;
+                padding: 8px 4px;
+                font-size: 12px;
+                line-height: 1.3;
+                font-variant-numeric: tabular-nums;
+            }
+            .osu-page.osu-page--store .store-slider__callout::after {
+                border-top-color: var(--price-surface);
+                border-width: 8px;
+                margin-left: -8px;
+                transform: none;
+            }
+            .osu-page.osu-page--store .store-slider__bigtext {
+                color: #ffab78;
+                font-size: 19px;
+                font-weight: 800;
+            }
+            .osu-page.osu-page--store .store-slider__subtext { color: #ffffffbd; }
+            .osu-page.osu-page--store .store-slider__presets {
+                justify-content: center;
+                flex-wrap: wrap;
+                gap: 6px;
+                font-weight: 600;
+            }
+            .osu-page.osu-page--store .store-slider__preset {
+                box-sizing: border-box;
+                margin: 0;
+                width: clamp(28px, 8vw, 42px);
+                height: 29px;
+                line-height: 27px;
+                background: #09091180;
+                border: 1px solid #ffffff20;
+                border-radius: 9px;
+                font-weight: 700;
+            }
+            .osu-page.osu-page--store .store-slider__preset:not(.store-slider__preset--disabled):is(:hover,:focus-visible) {
+                border-color: #ffab78;
+                color: #ffbf96;
+            }
+            .osu-page.osu-page--store .store-slider__preset.store-slider__preset--active {
+                color: white;
+                border-color: #ff8ebb;
+                background: linear-gradient(120deg, #c13876, #a5285d);
+            }
+            .osu-page.osu-page--store :is(.store-slider__preset--disabled, .store-slider .ui-slider--disabled) {
+                opacity: .5;
+            }
+            @media (max-width: 520px) {
+                .osu-page.osu-page--store .store-slider__presets-blurb {
+                    flex-basis: 100%;
+                    text-align: center;
+                }
             }
             .osu-page.osu-page--store .store-supporter-tag__input {
                 background-color: rgba(0, 0, 0, 0.35) !important;
@@ -1671,7 +1746,7 @@ const UNIVERSAL_HEADER_TITLE_ALIGNMENT_CSS = globalThis.VipUiLayout?.css || '';
             body:has(.header-v4--store) .osu-layout__section--full > .osu-page.no-print:has(> .store-notice) {
                 width: calc(100% - 24px) !important;
                 max-width: var(--vip-ui-content-max-width, 1000px) !important;
-                margin: 10px auto !important;
+                margin: 3px auto !important;
                 padding: 0 !important;
                 background: transparent !important;
                 border: 0 !important;
@@ -1924,7 +1999,7 @@ const UNIVERSAL_HEADER_TITLE_ALIGNMENT_CSS = globalThis.VipUiLayout?.css || '';
             /* The grid owns the same Glass surface as the product listing. */
             html body .header-v4--store ~ .osu-page.osu-page--generic:has(.store-orders) {
                 padding: 0 !important;
-                margin: var(--vip-ui-header-gap, 10px) auto 0 !important;
+                margin: 3px auto 0 !important;
                 width: 100% !important;
                 max-width: var(--vip-ui-content-max-width, 1000px) !important;
                 background: transparent !important;
@@ -1933,14 +2008,21 @@ const UNIVERSAL_HEADER_TITLE_ALIGNMENT_CSS = globalThis.VipUiLayout?.css || '';
                 box-shadow: none !important;
                 overflow: visible !important;
             }
-            .osu-page .store-orders {
+            html body .header-v4--store ~ .osu-page.no-print:has(> .store-notice) + .osu-page.osu-page--generic:has(.store-orders) {
+                margin-top: 0 !important;
+            }
+            html body .osu-page.osu-page--generic .store-orders {
+                row-gap: 3px !important;
                 display: grid !important;
                 grid-template-columns: minmax(0, 1fr) !important;
             }
             .store-orders .store-order {
                 position: relative;
                 display: flex;
-                flex-direction: column;
+                flex-flow: row wrap;
+                align-items: center;
+                column-gap: 6px;
+                row-gap: 4px;
                 min-width: 0;
                 margin: 0 !important;
                 padding: clamp(14px, 2vw, 20px) !important;
@@ -1950,6 +2032,10 @@ const UNIVERSAL_HEADER_TITLE_ALIGNMENT_CSS = globalThis.VipUiLayout?.css || '';
                 box-shadow: none !important;
                 overflow-wrap: anywhere;
                 color: #fff;
+            }
+            .store-orders .store-order > :not(.btn-osu-big) {
+                flex: 0 0 100%;
+                min-width: 0;
             }
             .store-orders .store-order::before { content: none !important; }
             .store-orders .store-order__header {
@@ -1985,18 +2071,30 @@ const UNIVERSAL_HEADER_TITLE_ALIGNMENT_CSS = globalThis.VipUiLayout?.css || '';
                 font-weight: 600;
             }
             .store-orders .store-order .btn-osu-big {
-                align-self: flex-start;
-                border: 1px solid rgba(255,255,255,.15) !important;
-                background: rgba(255,255,255,.09) !important;
-                border-radius: 10px !important;
-                padding: 8px 14px !important;
+                --order-accent: 255, 153, 94;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                box-sizing: border-box;
+                min-height: 32px;
+                max-width: 100%;
+                margin: 0 !important;
+                padding: 6px 14px !important;
+                border: 1px solid rgba(var(--order-accent), .58) !important;
+                border-radius: 999px !important;
+                background: linear-gradient(rgba(var(--order-accent), .22), rgba(var(--order-accent), .14)), #100e17bb !important;
+                color: #fff !important;
+                font-size: 12px;
+                font-weight: 700;
                 box-shadow: none !important;
             }
-            .store-orders .store-order .btn-osu-big:is(:hover, :focus-visible) {
-                background: rgba(255,255,255,.19) !important;
-                border-color: rgba(255,255,255,.35) !important;
+            .store-orders .store-order .btn-osu-big--danger { --order-accent: 255, 74, 91; }
+            .store-orders .store-order .btn-osu-big:enabled:hover,
+            .store-orders .store-order a.btn-osu-big:hover,
+            .store-orders .store-order .btn-osu-big:focus-visible {
+                background: linear-gradient(rgba(var(--order-accent), .4), rgba(var(--order-accent), .3)), #100e17 !important;
+                border-color: rgb(var(--order-accent)) !important;
             }
-            .store-orders .store-order .btn-osu-big--danger { color: #ff9494 !important; }
         ` : '';
 
         const joinedHeaderCss = (kind, separatePanel = false) => `
@@ -2083,7 +2181,7 @@ const UNIVERSAL_HEADER_TITLE_ALIGNMENT_CSS = globalThis.VipUiLayout?.css || '';
         const artistsPagesCss = isAnyArtistsPage ? `
             /* --- /beatmaps/artists, /beatmaps/artists/tracks, /beatmaps/artists/{id} --- */
 ${isArtistShowPage ? `
-            ${joinedHeaderCss('artists', true)}
+            ${joinedHeaderCss('artist', true)}
             body:has(.header-v4--artists) .header-v4__row--bar,
             body:has(.header-v4--artist) .header-v4__row--bar {
                 border-radius: 0 0 var(--vip-ui-panel-radius, 16px) var(--vip-ui-panel-radius, 16px) !important;
@@ -3104,8 +3202,98 @@ ${(auditAllRoutes || isArtistsIndexPage) ? `
         
 ` : '';
 
+        const forumFilterRoot = isHomeSearchPage ? 'html body:is([data-vip-theme-key="/home/search"], [data-vip-theme-key="/home/search/"])' : 'html.vip-user-posts-page body';
+        const forumHsl = isHomeSearchPage
+            ? 'var(--hsl-h1, 255,100%,70%)'
+            : 'var(--vip-forum-profile-hsl, var(--hsl-h1, 333,100%,70%))';
+        const forumColor = opacity => `hsla(${forumHsl}, ${opacity})`;
+        const forumFilterCss = isHomeSearchPage || isUserPostsPage ? `
+            /* Native forum filter, with a dark fallback for OS pickers. */
+            ${forumFilterRoot} .search-forum-options :is(select, .input-container:has(select)) {
+                color-scheme: dark;
+                color: #fff !important;
+                background-color: #0b0d10 !important;
+                border-color: ${forumColor(.58)} !important;
+                border-radius: 10px !important;
+            }
+            ${forumFilterRoot} .search-forum-options :is(select:focus, .input-container:has(select:focus)) {
+                border-color: ${forumColor(1)} !important;
+                box-shadow: 0 0 0 2px ${forumColor(.18)} !important;
+                outline: none !important;
+            }
+            ${forumFilterRoot} .search-forum-options :is(option,optgroup) {
+                background: #0b0d10 !important;
+                color: #f2f3f4 !important;
+            }
+            @supports (appearance: base-select) {
+                ${forumFilterRoot} .search-forum-options select,
+                ${forumFilterRoot} .search-forum-options select::picker(select) {
+                    appearance: base-select !important;
+                }
+                ${forumFilterRoot} .search-forum-options select::picker(select) {
+                    background: #0a0c0f !important;
+                    color: white;
+                    border: 1px solid ${forumColor(.48)};
+                    border-radius: 12px;
+                    padding: 6px;
+                    margin-block: 6px;
+                    box-sizing: border-box;
+                    width: anchor-size(width);
+                    max-width: calc(100vw - 16px);
+                    max-height: min(390px, 48vh);
+                    overflow-y: auto;
+                    overscroll-behavior: contain;
+                    scrollbar-color: ${forumColor(.55)} transparent;
+                    scrollbar-width: thin;
+                    box-shadow: 0 12px 32px #0008;
+                }
+                ${forumFilterRoot} .search-forum-options select option {
+                    min-height: 34px;
+                    padding: 7px 12px;
+                    font-size: 13px;
+                    font-weight: 600;
+                    border-radius: 7px;
+                    white-space: normal;
+                }
+                ${forumFilterRoot} .search-forum-options select::picker-icon,
+                ${forumFilterRoot} .search-forum-options select hr,
+                ${forumFilterRoot} .search-forum-options option::checkmark { display: none; }
+                ${forumFilterRoot} .search-forum-options select option:checked { background: ${isHomeSearchPage ? '#30264f' : forumColor(.22)} !important; }
+                ${forumFilterRoot} .search-forum-options select option:is(:hover,:focus-visible) { background: ${isHomeSearchPage ? '#423366' : forumColor(.34)} !important; }
+            }
+        ` : '';
+
         const homeSearchPageCss = isHomeSearchPage ? `
             /* --- /home/search --- */
+            .search-result--team .team-card--search .team-card__col--sidebar {
+                padding-inline-end: 4px;
+            }
+            .search-result--team .team-card--search .btn-circle--page-toggle-team-card {
+                width: 28px !important;
+                min-width: 28px !important;
+                flex-shrink: 0;
+            }
+            html body .search-result--team .team-card--search .btn-circle.btn-circle--page-toggle-team-card,
+            .search-result--team .team-card--search .btn-circle--page-toggle-team-card > .popup-menu {
+                border: none !important;
+                background: transparent !important;
+                box-shadow: none !important;
+                outline: none !important;
+            }
+            .search-result--team .team-card--search .btn-circle--page-toggle-team-card > .popup-menu:focus-visible {
+                color: #c7afff !important;
+                text-shadow: 0 0 6px #986aff;
+            }
+            .search-result--team .team-card--search .team-card__col--content {
+                min-width: 0;
+            }
+            .search-result--team .team-card--search .team-card__leader-box {
+                max-width: 100%;
+                overflow-wrap: anywhere;
+            }
+            body.osu-layout > footer.no-print.footer {
+                margin-bottom: 0 !important;
+            }
             .header-v4--search .header-nav-v4,
             .header-v4--search .header-nav-v4__item,
             .header-nav-v4,
@@ -5926,55 +6114,6 @@ ${(auditAllRoutes || isArtistsIndexPage) ? `
                 html.vip-user-posts-page body .select-options__selector:focus-within {
                     border-color: rgba(255, 102, 170, 0.78) !important;
                     box-shadow: 0 0 0 3px rgba(255, 102, 170, 0.12) !important;
-                }
-                /* Native forum filter, with a dark fallback for OS pickers. */
-                html.vip-user-posts-page body .search-forum-options :is(select, .input-container:has(select)) {
-                    color-scheme: dark;
-                    color: #fff !important;
-                    background-color: #0b0d10 !important;
-                    border-color: #465b39 !important;
-                    border-radius: 10px !important;
-                }
-                html.vip-user-posts-page body .search-forum-options :is(select:focus, .input-container:has(select:focus)) {
-                    border-color: #94c962 !important;
-                    box-shadow: 0 0 0 2px rgba(147,201,98,.15) !important;
-                    outline: none !important;
-                }
-                html.vip-user-posts-page body .search-forum-options :is(option,optgroup) {
-                    background: #0b0d10 !important;
-                    color: #f2f3f4 !important;
-                }
-                @supports (appearance: base-select) {
-                    html.vip-user-posts-page .search-forum-options select,
-                    html.vip-user-posts-page .search-forum-options select::picker(select) {
-                        appearance: base-select !important;
-                    }
-                    html.vip-user-posts-page .search-forum-options select::picker(select) {
-                        background: #0a0c0f !important;
-                        color: white;
-                        border: 1px solid #405531;
-                        border-radius: 12px;
-                        padding: 6px;
-                        margin-block: 6px;
-                        width: anchor-size(width);
-                        max-height: min(390px, 48vh);
-                        overflow-y: auto;
-                        overscroll-behavior: contain;
-                        scrollbar-color: #425939 transparent;
-                        scrollbar-width: thin;
-                        box-shadow: 0 12px 32px #0008;
-                    }
-                    html.vip-user-posts-page body .search-forum-options select option {
-                        min-height: 34px;
-                        padding: 7px 12px;
-                        font-size: 13px;
-                        font-weight: 600;
-                        border-radius: 7px;
-                        white-space: normal;
-                    }
-                    html.vip-user-posts-page .search-forum-options option::checkmark { display: none; }
-                    html.vip-user-posts-page body .search-forum-options select option:checked { background: #222c21 !important; }
-                    html.vip-user-posts-page body .search-forum-options select option:is(:hover,:focus-visible) { background: #35452e !important; }
                 }
                 html.vip-user-posts-page body .search-result {
                     min-height: 120px !important;
@@ -9907,7 +10046,7 @@ ${(auditAllRoutes || isArtistsIndexPage) ? `
                 border-radius: 6px;
             }
             /* Join product banners to the tabs without changing cart or checkout. */
-            html body .header-v4.header-v4--store:has(~ .osu-page--store > .product-box--header)::before {
+            html body .header-v4.header-v4--store:has(~ .osu-page--store > .product-box--header):not(:has(~ .osu-page > .store-notice))::before {
                 border-bottom-left-radius: 0 !important;
                 border-bottom-right-radius: 0 !important;
                 border-bottom: none !important;
@@ -9918,11 +10057,18 @@ ${(auditAllRoutes || isArtistsIndexPage) ? `
                 border-top-left-radius: 0 !important;
                 border-top-right-radius: 0 !important;
             }
+            /* A checkout notice separates the banner from the tabs. */
+            .header-v4--store ~ .osu-page:has(> .store-notice) ~ .osu-page.osu-page--store:has(> .product-box--header) {
+                border-top-left-radius: var(--vip-ui-panel-radius, 16px) !important;
+                border-top-right-radius: var(--vip-ui-panel-radius, 16px) !important;
+                overflow: hidden !important;
+            }
             ${searchPanelsCss}
             ${artistsPagesCss}
             ${friendsPageCss}
             ${followsPageCss}
             ${homeSearchPageCss}
+            ${forumFilterCss}
             ${accountEditPageCss}
             ${forumTopicPageCss}
             ${supportPageCss}
