@@ -2,7 +2,7 @@
 // Persist only CSS and neutral visual settings, never account data or media.
 (() => {
     if (globalThis.VipThemeRuntime) return;
-    const VERSION = '3.2.23-beatmap-filters';
+    const VERSION = '3.2.33-artist-header';
     const CACHE_KEY = 'vip-theme-runtime';
     const STYLE_ID = 'vip-theme-early-style';
     const ROUTE_ATTR = 'data-vip-theme-key';
