@@ -495,7 +495,7 @@ const injectPermanentUIStyles = () => {
             position:absolute; inset-inline-end:0;
         }
         .vip-filter-row .vip-filter-clear {
-            top:0; width:24px; height:20px;
+            top:0; width:24px; height:22px;
             border:0; border-radius:7px; padding:0; background:transparent;
             color:white; cursor:pointer;
         }
@@ -504,9 +504,12 @@ const injectPermanentUIStyles = () => {
             fill:none; stroke:currentColor; stroke-width:1;
         }
         .vip-filter-toggle .vip-filter-mark { top:calc(50% - 12px) }
-        .vip-filter-clear .vip-filter-mark { top:-3px }
+        .vip-filter-clear .vip-filter-mark,
+        .vip-filter-row .vip-filter-clear::before {
+            position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+        }
         .vip-filter-row .vip-filter-clear:is(:hover,:focus-visible)::before {
-            content:''; position:absolute; left:4px; top:3px; width:16px; height:16px;
+            content:''; width:16px; height:16px;
             border-radius:5px; background:#ffffff10; pointer-events:none;
         }
         @container (max-width: 820px) {
@@ -4485,6 +4488,7 @@ const _vipCardI18n = {
         doneBtn: "Done ✓",
         widgetEmpty: "Empty — configure in Global settings",
         pleaseLogin: "Please log in first.",
+        editorLoadFailed: "Could not open the editor. Please try again.",
         styleGlass: "Glass",
         styleSolid: "Solid",
         styleMinimal: "Minimal",
@@ -4587,6 +4591,7 @@ const _vipCardI18n = {
         doneBtn: "Готово ✓",
         widgetEmpty: "Порожньо — налаштуйте в Глобальних",
         pleaseLogin: "Будь ласка, спочатку авторизуйтесь.",
+        editorLoadFailed: "Не вдалося відкрити редактор. Спробуй ще раз.",
         styleGlass: "Скло",
         styleSolid: "Суцільний",
         styleMinimal: "Мінімалістичний",
@@ -5514,7 +5519,13 @@ const _isFixedPositionRelativeToDocument = (scroll = _getScroll()) => {
 
 let vipProfileAdminUserId = null;
 let vipProfileSessionUserId = null;
+let vipProfileLoginState = 'pending';
+const _vipHasLoginResult = session => session?.logged_in === false
+    || (session?.logged_in === true && !!session.user_id);
 const _vipUpdateAdminAccess = (session) => {
+    // A failed request is not a logout. Opening the editor still requires a fresh session.
+    if (!_vipHasLoginResult(session)) return;
+    vipProfileLoginState = 'known';
     const previousUser = vipProfileSessionUserId;
     const previousAdmin = vipProfileAdminUserId;
     vipProfileSessionUserId = session?.logged_in && session.user_id ? String(session.user_id) : null;
@@ -8206,16 +8217,24 @@ const initProfileCustomizeButton = () => {
         title: _vipCardT('customizeBtn'),
         label: _vipCardT('customizeBtn'),
         icon: _vipProfileActionIcon.customize.svg,
-        onClick: async () => {
+        onClick: async (event) => {
+            const trigger = event.currentTarget;
+            if (trigger.disabled) return;
+            const stillCurrent = () => trigger.isConnected && trigger.dataset.profileUserId === profileUserId;
+            trigger.disabled = true;
             try {
                 const session = await proxyFetch(`${SERVER_URL}/check_login`, {credentials: 'include'});
+                if (!stillCurrent()) return;
+                if (!_vipHasLoginResult(session)) throw new Error('Session check failed');
                 _vipUpdateAdminAccess(session);
                 if (!_vipCanCustomizeProfile(profileUserId)) {
                     initProfileCustomizeButton();
                     return;
                 }
                 const res = await proxyFetch(`${SERVER_URL}/profile_card/${profileUserId}`, {credentials: 'include'});
-                const data = (res && res.has_card) ? res : {
+                if (!stillCurrent() || !_vipCanCustomizeProfile(profileUserId)) return;
+                if (typeof res?.has_card !== 'boolean') throw new Error('Profile card unavailable');
+                const data = res.has_card ? res : {
                     has_card: true, is_visible: true, title: '', tablet: '', tablet_area: '', monitor: '', mouse_device: '', keyboard: '', rapid_trigger: '', headset: '', skin: '', resolution: '', pc_specs: '', accent_color: '#ff66aa', card_style: 'glass', profile_style: '', gear_style: '', settings_style: '', specs_style: ''
                 };
                 vipProfileCardDataCache.set(String(profileUserId), data);
@@ -8225,6 +8244,12 @@ const initProfileCustomizeButton = () => {
                 enterVipLayoutEditMode(profileUserId, username, data);
             } catch (e) {
                 console.error("[VIP Customizer] Error in customization click handler:", e);
+                if (stillCurrent()) {
+                    _injectVipCardStyles();
+                    _vipCardToast(_vipCardT('editorLoadFailed'));
+                }
+            } finally {
+                trigger.disabled = false;
             }
         },
     });
@@ -8426,9 +8451,28 @@ const updateBackgroundForCurrentPage = async () => {
     }
 };
 
+// Retry unresolved startup checks on real navigation or reconnect, never on DOM mutations.
+const retryProfileLogin = async () => {
+    if (vipProfileLoginState !== 'unresolved' || !isUserProfileInfoRoute()
+        || !getUtilFlag(UTIL_KEYS.profileCustomize, true)) return;
+    vipProfileLoginState = 'pending';
+    try {
+        const session = await proxyFetch(`${SERVER_URL}/check_login`, {credentials: 'include', cache: 'no-store'});
+        if (vipProfileLoginState === 'pending') _vipUpdateAdminAccess(session);
+    } finally {
+        if (vipProfileLoginState === 'pending') vipProfileLoginState = 'unresolved';
+    }
+};
+window.addEventListener('online', retryProfileLogin);
+
 const initMyUser = async () => {
-    const loginData = await proxyFetch(`${SERVER_URL}/check_login`);
+    let loginData = await proxyFetch(`${SERVER_URL}/check_login`);
+    if (!_vipHasLoginResult(loginData) && getUtilFlag(UTIL_KEYS.profileCustomize, true)) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        loginData = await proxyFetch(`${SERVER_URL}/check_login`, {credentials: 'include'});
+    }
     _vipUpdateAdminAccess(loginData);
+    if (vipProfileLoginState === 'pending') vipProfileLoginState = 'unresolved';
     if (loginData && loginData.logged_in) {
         hydrateMyBackgroundCache(loginData.user_id);
         const d = await proxyFetch(`${SERVER_URL}/get_bg/${loginData.user_id}`);
@@ -22826,6 +22870,53 @@ const syncHeaderArtwork = (() => {
     };
 })();
 
+// Posts use the default user hue, even when the profile has a custom one.
+const syncForumProfileColor = (() => {
+    let profilePath, hue, pending, lastField;
+    const validHue = value => value && Number.isFinite(+value) && +value >= 0 && +value <= 360;
+    return posts => {
+        const match = /^\/users\/([^/]+)(?:\/(?:posts|osu|taiko|fruits|mania))?\/?$/.exec(location.pathname);
+        const path = match && '/users/' + match[1];
+        if (path !== profilePath) {
+            pending?.abort();
+            pending = hue = lastField = null;
+            profilePath = path;
+        }
+        if (!path || !document.body || !extSettings.style) return;
+        if (!posts) {
+            lastField = null;
+            const current = document.body.style.getPropertyValue('--base-hue-override').trim();
+            if (current === hue) return;
+            if (validHue(current) && document.querySelector('.profile-info')) hue = current;
+            return;
+        }
+        const field = document.querySelector('.search-forum-options select[name="forum_id"]')?.parentElement;
+        if (!field || lastField === field) return;
+        lastField = field;
+        const apply = () => {
+            if (lastField?.isConnected && validHue(hue)) {
+                lastField.style.setProperty('--vip-forum-profile-hsl', hue + ',100%,70%');
+            }
+        };
+        if (validHue(hue)) return apply();
+        if (pending) return;
+        // Direct entry without visiting the profile first. Read only the body tag.
+        const controller = pending = new AbortController();
+        fetch(path, {signal: controller.signal, credentials: 'same-origin'})
+            .then(response => response.ok ? response.text() : '')
+            .then(html => {
+                if (controller.signal.aborted || hue != null) return;
+                const value = /<body\b[^>]*--base-hue-override:\s*(\d+(?:\.\d+)?)/i.exec(html)?.[1];
+                if (validHue(value)) {
+                    hue = value;
+                    apply();
+                }
+            })
+            .catch(() => {}) // Keep the native page accent when offline.
+            .finally(() => { if (pending === controller) pending = null; });
+    };
+})();
+
 const updateRouteStateClasses = () => {
     if (globalThis.VipThemeRuntime?.isRenderPending?.()) return;
     try {
@@ -22841,6 +22932,7 @@ const updateRouteStateClasses = () => {
         html.classList.toggle('vip-oauth-page', /^\/oauth(?:\/|$)/.test(window.location.pathname));
         const userPostsPage = /^\/users\/(?!create(?:\/|$)|lookup(?:\/|$)|disabled(?:\/|$))[^/]+\/posts(?:\/|$)/.test(window.location.pathname);
         html.classList.toggle('vip-user-posts-page', userPostsPage);
+        syncForumProfileColor(userPostsPage);
         const wasUnavailableUser = html.classList.contains('vip-user-unavailable');
         const unavailableUser = isUnavailableUserProfilePage();
         html.classList.toggle('vip-user-unavailable', unavailableUser);
@@ -23106,8 +23198,7 @@ function setupBeatmapFilters() {
             const clear = document.createElement('button');
             clear.type = 'button';
             clear.className = 'vip-filter-clear';
-            // Start the diagonals at the same coordinates as the chevron for matching antialiasing.
-            clear.append(beatmapFilterMark('M9 11L15 17M15 11L9 17'));
+            clear.append(beatmapFilterMark('M9 9L15 15M15 9L9 15'));
             const activeChoices = () => Array.from(menu.querySelectorAll('.beatmapsets-search-filter__item--active'))
                 .filter(a => a.dataset.filterValue && !['any', 'featured_artists'].includes(a.dataset.filterValue));
             clear.addEventListener('click', () => {
@@ -23374,6 +23465,7 @@ const _runObserverWork = () => {
         try { initVipProfileCard(); } catch (_) {}
 
         if (lastPath !== window.location.pathname || (isUserPage && !currentProfileId)) {
+            if (lastPath !== window.location.pathname) retryProfileLogin();
             lastPath = window.location.pathname;
             updateBackgroundForCurrentPage();
         } else {
