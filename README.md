@@ -4,7 +4,7 @@
 
 Osu! Ultimate is a browser extension for osu.ppy.sh. Customize profiles, preview beatmaps and replays, estimate performance points across four modes, and compare multiplayer scores.
 
-This repository contains the full browser client based on 3.6.6, including both calculator layouts. The open-source build uses the standalone v19 engine and a new Orbit viewer skin. Store builds may differ. Hosted services and their server implementations are separate. Online features contact the configured providers.
+This repository contains the full browser client based on 3.6.7, including both calculator layouts. The open-source build uses the standalone v19 engine and a new Orbit viewer skin. Store builds may differ. Hosted services and their server implementations are separate. Online features contact the configured providers.
 
 ## Calculator
 
