@@ -2,7 +2,7 @@
 importScripts("vendor/lzma-d.js","replay.js?v=6");
 self.onmessage=async event=>{
  try{
-  const replay=VipReplay.header(new Uint8Array(event.data));
+  const replay=VipReplay.header(new Uint8Array(event.data.bytes ?? event.data),event.data.scoreMapId);
   const decode=(bytes,limit)=>new Promise((resolve,reject)=>{
    self.__VIP_LZMA_MAX_OUTPUT_BYTES=limit;
    LZMA.decompress(bytes,(text,error)=>error?reject(error):resolve(text));

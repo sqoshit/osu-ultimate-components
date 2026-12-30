@@ -74,3 +74,25 @@ for(const name of ['window','self']){
 }
 console.log('Four modes, stable, custom rate, FC, midpoint and browser/worker exports OK');
 
+
+// A score can identify a map when an .osr header has no checksum.
+// Use a minimal header and a placeholder compressed block. No player data is needed.
+const {default: replay} = await import('./extension/beatmap-viewer/replay.js');
+function replayHeader(hash) {
+  const field = hash ? Buffer.from([11, hash.length, ...Buffer.from(hash)]) : Buffer.of(0);
+  return Buffer.concat([
+    Buffer.alloc(5), field, Buffer.alloc(2), // mode, version, map, player and replay strings
+    Buffer.alloc(32), Buffer.of(13, 0, 0, 0), Buffer.alloc(13) // stats, length and payload
+  ]);
+}
+for (const hash of ['', '0'.repeat(32)]) {
+  const bytes = replayHeader(hash);
+  assert.equal(replay.header(bytes, 12345).beatmapHash, hash);
+  for (const id of [undefined, 0, -1, 'invalid']) {
+    assert.throws(() => replay.header(bytes, id), /MD5/);
+  }
+}
+assert.throws(() => replay.header(replayHeader('invalid'), 12345), /MD5/);
+const mapHash = '0123456789abcdef'.repeat(2);
+assert.equal(replay.header(replayHeader(mapHash), 12345).beatmapHash, mapHash);
+console.log('Replay header and beatmap ID fallback OK');

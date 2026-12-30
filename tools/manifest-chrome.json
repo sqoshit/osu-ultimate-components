@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Osu! ultimate",
-  "version": "3.6.7",
+  "version": "3.6.9",
   "description": "Customize osu! profiles, preview beatmaps and replays, calculate PP, and explore extra score statistics.",
   "permissions": [
     "storage",

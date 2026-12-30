@@ -18,7 +18,7 @@
    }h[0]=(h[0]+a)|0;h[1]=(h[1]+b)|0;h[2]=(h[2]+c)|0;h[3]=(h[3]+e)|0;
   }return h.map(n=>[0,8,16,24].map(k=>((n>>>k)&255).toString(16).padStart(2,"0")).join("")).join("");
  }
- function header(input){
+ function header(input,scoreMapId=null){
   const bytes=input instanceof Uint8Array?input:new Uint8Array(input);if(!bytes.length||bytes.length>LIMITS.file)throw Error("Порожній або завеликий .osr (максимум 32 МБ)");
   const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);let p=0;
   const ensure=n=>{if(n<0||p+n>bytes.length)throw Error("Обрізаний файл .osr");};
@@ -31,7 +31,8 @@
   };
   const mode=byte(),version=int();if(mode>3)throw Error("Невідомий режим реплею");
   const beatmapHash=string().toLowerCase(),playerName=string().slice(0,96),replayHash=string().toLowerCase();
-  if(!/^[a-f0-9]{32}$/.test(beatmapHash))throw Error("У реплеї немає коректного MD5 мапи");
+  const missingHash=!beatmapHash||/^0{32}$/.test(beatmapHash);
+  if(missingHash?!/^[1-9]\d{0,9}$/.test(String(scoreMapId)):!/^[a-f0-9]{32}$/.test(beatmapHash))throw Error("У реплеї немає коректного MD5 мапи");
   const counts={};for(const key of["count300","count100","count50","countGeki","countKatu","countMiss"])counts[key]=short();
   const totalScore=int()>>>0,maxCombo=short(),perfect=Boolean(byte()),legacyMods=int()>>>0,lifeBar=string(),timestampTicks=long(),length=int();
   const compressedData=(length,limit)=>{
@@ -141,16 +142,17 @@
   for(const frame of clockFrames(replay))if(frame[0]>peak)output.push(frame);
   return output;
  }
- function read(input,signal){return new Promise((resolve,reject)=>{
+ function read(input,signal,scoreMapId=null){return new Promise((resolve,reject)=>{
   if(signal?.aborted)return reject(new DOMException("Імпорт скасовано","AbortError"));
-  try{header(input);}catch(e){reject(e);return;}
+  // Validate and unpack only once, off the playback thread.
+  if(!input?.byteLength||input.byteLength>LIMITS.file)return reject(Error("Порожній або завеликий .osr (максимум 32 МБ)"));
   const worker=new Worker(workerUrl);workers.add(worker);let timer;
   const finish=(error,value)=>{clearTimeout(timer);signal?.removeEventListener("abort",abort);workers.delete(worker);worker.terminate();error?reject(error):resolve(value);};
   const abort=()=>finish(new DOMException("Імпорт скасовано","AbortError"));signal?.addEventListener("abort",abort,{once:true});
   timer=setTimeout(()=>finish(Error("Розпакування реплею перевищило 20 секунд")),20000);
   worker.onmessage=e=>e.data.error?finish(Error(e.data.error)):finish(null,e.data.replay);
   worker.onerror=e=>finish(Error(e.message||"Не вдалося прочитати реплей"));
-  const bytes=new Uint8Array(input);worker.postMessage(bytes.buffer,[bytes.buffer]);
+  const bytes=new Uint8Array(input);worker.postMessage({bytes:bytes.buffer,scoreMapId},[bytes.buffer]);
  });}
  function sampleAt(replay,time,offset=0){
   const f=replay?.frames;if(!f?.length)return null;const t=time-offset;let lo=0,hi=f.length;

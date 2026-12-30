@@ -31,7 +31,7 @@ for(const browser of ['chrome','firefox']) {
   generate(join(dir,'beatmap-viewer'));
   const m=JSON.parse(readFileSync(join(dir,'manifest.json'),'utf8'));
   assert.equal(m.manifest_version,3);
-  assert.equal(m.version,'3.6.7');
+  assert.equal(m.version,'3.6.9');
   assert(browser==='chrome'?m.background.service_worker:m.background.scripts?.length);
   const files=paths(dir);
   for(const f of [...Object.values(m.icons),...Object.values(m.action.default_icon),m.action.default_popup,
@@ -50,12 +50,12 @@ for(const browser of ['chrome','firefox']) {
     if(name.endsWith('.json')) JSON.parse(bytes);
     if(name.endsWith('.wav')) assert.equal(bytes.toString('ascii',0,4),'RIFF');
     assert(!/[a-z]:[\\/]Users[\\/]|BEGIN (RSA )?PRIVATE KEY|github_pat_|ghp_[a-zA-Z0-9]{30}/i.test(bytes.toString('latin1')),name);
-    zip.file(name,bytes,{date:new Date('2026-12-28T00:00:00Z'),createFolders:false});
+    zip.file(name,bytes,{date:new Date('2026-12-30T00:00:00Z'),createFolders:false});
   }
   const bytes=await zip.generateAsync({type:'nodebuffer',compression:'DEFLATE',compressionOptions:{level:9}});
   const check=await Zip.loadAsync(bytes,{checkCRC32:true});
   assert.deepEqual(Object.keys(check.files).sort(),files);
-  const name='osu-ultimate-'+browser+'-3.6.7-oss.1.zip';
+  const name='osu-ultimate-'+browser+'-3.6.9-oss.1.zip';
   writeFileSync(join('dist',name),bytes);
   sums.push(hash(bytes)+'  '+name);
   renameSync(dir,dest);
