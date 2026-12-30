@@ -13130,7 +13130,7 @@ const vipViewerPublicProfile = user => typeof user?.username === 'string' && use
     cover:{url:user.cover?.url}, is_online:user.is_online, last_visit:user.last_visit,
     is_supporter:user.is_supporter, team:user.team?{name:user.team.name,flag_url:user.team.flag_url}:null
 } : null;
-const vipViewerPublicScore = raw => raw?.beatmap?.checksum ? {
+const vipViewerPublicScore = raw => (raw?.beatmap?.checksum || raw?.beatmap?.id) ? {
     id:raw.id,total_score:raw.total_score,legacy_score_id:raw.legacy_score_id,legacy_total_score:raw.legacy_total_score,
     pp:raw.pp,accuracy:raw.accuracy,rank_global:raw.rank_global,replay_views:raw.replay_views,
     status:raw.beatmapset?.status || raw.beatmap.status,max_combo:raw.max_combo,
@@ -13168,6 +13168,41 @@ const vipViewerNativeFonts = () => {
     })).then(faces=>faces.filter(Boolean));
     return vipViewerNativeFontsTask;
 };
+// The native score view builds its download link from json-show.id and has_replay.
+const vipReadReplayScore = async (scorePath, signal) => {
+    const response = await fetch(scorePath, {credentials:'same-origin', mode:'same-origin', cache:'no-store', signal});
+    const limit = 2000000;
+    if (response.headers.get('cf-mitigated') === 'challenge') return {challenge:true};
+    if (!response.ok || Number(response.headers.get('content-length')) > limit) return null;
+    let text = '';
+    const reader = response.body?.getReader();
+    if (reader) {
+        const decoder = new TextDecoder();
+        let length = 0;
+        try {
+            for (;;) {
+                const {done, value} = await reader.read();
+                if (done) break;
+                length += value.byteLength;
+                if (length > limit) return null;
+                text += decoder.decode(value,{stream:true});
+            }
+            text += decoder.decode();
+        } finally { try { await reader.cancel(); } catch (_) {} }
+    } else {
+        text = await response.text();
+        if (text.length > limit) return null;
+    }
+    const match = text.match(/<script\b[^>]*\bid=["']json-show["'][^>]*>([\s\S]*?)<\/script>/i);
+    if (!match) return null;
+    const score = JSON.parse(match[1]);
+    const route = scorePath.match(/^\/scores\/(?:(osu|taiko|fruits|mania)\/)?([1-9]\d*)$/);
+    if (!route || String(route[1] ? score?.legacy_score_id : score?.id) !== route[2]) return null;
+    if (route[1] && score.ruleset_id != null && ['osu','taiko','fruits','mania'][score.ruleset_id] !== route[1]) return null;
+    if (!/^[1-9]\d*$/.test(String(score.id)) || !Number.isSafeInteger(Number(score.id))) return null;
+    return {score};
+};
+
 const openBeatmapPreviewModal = (beatmapsetId, options = {}) => {
     if (document.querySelector('.vip-beatmap-viewer-overlay')) return;
     const replayUrl = options.replayUrl;
@@ -13252,7 +13287,37 @@ const openBeatmapPreviewModal = (beatmapsetId, options = {}) => {
     let closed = false;
     let gesture = null;
     let replayRequested = false;
-    let scoreDetailsRequested = false;
+    const scorePath = replayUrl ? new URL(replayUrl, location.href).pathname.replace(/\/download$/, '') : null;
+    let applyScoreDetails = null;
+    let scoreDetailsTask;
+    const loadScoreDetails = () => {
+        if (scoreDetailsTask) return scoreDetailsTask;
+        scoreDetailsTask = (async () => {
+            if (closed || !scorePath) return null;
+            const controller = new AbortController();
+            const abort = () => controller.abort();
+            events.signal.addEventListener('abort', abort, {once:true});
+            const timer = setTimeout(abort, 10000);
+            try {
+                const result = await vipReadReplayScore(scorePath, controller.signal);
+                if (closed) return null;
+                const raw = result?.score;
+                if (raw) {
+                    const mapId = raw.beatmap?.id || raw.beatmap_id;
+                    if (/^[1-9]\d{0,9}$/.test(String(mapId))) {
+                        options.replayMap = {beatmapId:mapId, setId:raw.beatmap?.beatmapset_id || raw.beatmapset?.id, checksum:raw.beatmap?.checksum};
+                    }
+                    applyScoreDetails?.(raw);
+                }
+                return result;
+            } catch (_) { return null; }
+            finally {
+                clearTimeout(timer);
+                events.signal.removeEventListener('abort',abort);
+            }
+        })();
+        return scoreDetailsTask;
+    };
     const fetchReplay = async () => {
         if (!replayUrl || replayRequested || closed) return;
         replayRequested = true;
@@ -13265,10 +13330,40 @@ const openBeatmapPreviewModal = (beatmapsetId, options = {}) => {
         try {
             title.textContent = language === 'ua' ? 'Завантажую повтор…' : 'Loading replay…';
             tell({type:'vip-viewer:replay-status',message:title.textContent});
-            const response = await fetch(replayUrl, {credentials:'same-origin',signal:controller.signal});
-            if (!response.ok) throw new Error(language === 'ua' ? `Повтор недоступний (HTTP ${response.status}). Перевір вхід на osu!.` : `Replay unavailable (HTTP ${response.status}). Check your osu! login.`);
+            const ua = language === 'ua';
+            const challenge = ua ? 'Cloudflare вимагає перевірку в браузері. Повтор поки недоступний.' : 'Cloudflare requires a browser check. Replay unavailable for now.';
+            const download = url => fetch(url, {credentials:'same-origin', mode:'same-origin', cache:'no-store', signal:controller.signal});
+            let response = await download(replayUrl);
+            if (closed) return;
+            if (response.headers.get('cf-mitigated') === 'challenge') throw new Error(challenge);
+            // Resolve the same score once in this tab. Never retry a challenge or navigate.
+            if (response.status === 403 && location.pathname.replace(/\/$/, '') !== scorePath) {
+                title.textContent = ua ? 'Перевіряю повтор через скор…' : 'Checking replay via score…';
+                tell({type:'vip-viewer:replay-status',message:title.textContent});
+                const result = await loadScoreDetails();
+                if (closed) return;
+                if (result?.challenge) throw new Error(challenge);
+                if (result?.score?.has_replay === false)
+                    throw new Error(ua ? 'Для цього скору немає повтору.' : 'No replay is available for this score.');
+                if (result?.score?.has_replay === true) {
+                    response = await download('/scores/' + result.score.id + '/download');
+                    if (closed) return;
+                    if (response.headers.get('cf-mitigated') === 'challenge') throw new Error(challenge);
+                }
+            }
+            if (response.status === 401 || (response.redirected && new URL(response.url).pathname === '/home/login'))
+                throw new Error(ua ? 'Увійди в osu! для завантаження повтору.' : 'Sign in to osu! to download the replay.');
+            if (response.status === 403) {
+                throw new Error(ua ? 'osu! не надав доступ до повтору (403).' : 'osu! denied replay access (403).');
+            }
+            if (response.status === 429)
+                throw new Error(ua ? 'Забагато запитів до osu! (429). Спробуй пізніше.' : 'Too many requests to osu! (429). Please try later.');
+            if (!response.ok) throw new Error(ua ? `Повтор недоступний (HTTP ${response.status}).` : `Replay unavailable (HTTP ${response.status}).`);
             const contentType = response.headers.get('content-type') || '';
-            if (/text\/html|application\/json/i.test(contentType) || Number(response.headers.get('content-length')) > maxBytes) throw new Error(language === 'ua' ? 'Сайт не повернув доступний .osr (максимум 32 МБ).' : 'The site did not return an available .osr (32 MB maximum).');
+            if (/text\/html/i.test(contentType)) {
+                throw new Error(ua ? 'Замість .osr сайт повернув вебсторінку.' : 'The site returned a web page instead of an .osr file.');
+            }
+            if (/application\/json/i.test(contentType) || Number(response.headers.get('content-length')) > maxBytes) throw new Error(language === 'ua' ? 'Сайт не повернув доступний .osr (максимум 32 МБ).' : 'The site did not return an available .osr (32 MB maximum).');
             const reader = response.body?.getReader();
             let bytes;
             if (reader) {
@@ -13287,8 +13382,15 @@ const openBeatmapPreviewModal = (beatmapsetId, options = {}) => {
             if (!bytes.length || bytes.length > maxBytes) throw new Error(language === 'ua' ? 'Порожній або завеликий повтор.' : 'Empty or oversized replay.');
             if (closed) return;
             title.textContent = language === 'ua' ? 'Переглядач повторів' : 'Replay viewer';
+            // Avoid simultaneous /scores/id and /scores/id/download on leaderboards.
+            if (!options.replayMap) await loadScoreDetails();
+            else if (applyScoreDetails) void loadScoreDetails();
+            if (closed) return;
+            const mapHint = options.replayMap;
+            const scoreMap = options.replayScore?.beatmap;
+            if (mapHint && scoreMap && String(scoreMap.id) === String(mapHint.beatmapId)) mapHint.checksum ||= scoreMap.checksum;
             const buffer = bytes.buffer;
-            frame.contentWindow.postMessage({type:'vip-viewer:replay',bytes:buffer,name:'score-replay.osr',mapHint:options.replayMap || null},frameOrigin,[buffer]);
+            frame.contentWindow.postMessage({type:'vip-viewer:replay',bytes:buffer,name:'score-replay.osr',mapHint:mapHint || null},frameOrigin,[buffer]);
         } catch (error) {
             if (closed) return;
             const message = controller.signal.aborted
@@ -13355,8 +13457,8 @@ const openBeatmapPreviewModal = (beatmapsetId, options = {}) => {
         overlay.addEventListener(type, event => event.stopPropagation(), listener);
     }
     document.addEventListener('keydown', event => {
-        if (!floating && event.key === 'Tab' && (event.target === closeButton || event.target === floatButton)) {
-            if (event.shiftKey && event.target === floatButton) { event.preventDefault(); closeButton.focus(); }
+        if (!floating && event.key === 'Tab' && event.shiftKey && event.target === header.querySelector('button')) {
+            event.preventDefault(); closeButton.focus();
         }
     }, { ...listener, capture: true });
     window.addEventListener('message', event => {
@@ -13396,39 +13498,17 @@ const openBeatmapPreviewModal = (beatmapsetId, options = {}) => {
             const match = bg && getComputedStyle(bg).backgroundImage.match(/^url\((['"]?)(.*?)\1\)$/);
             const background = match ? {url:match[2]} : null;
             frame.contentWindow.postMessage({type:'vip-viewer:context',users,score,map,background,presentation},frameOrigin);
-            // Profile score rows contain a compact score, without views/rank
-            // or the full user card. Enrich it from the already known score URL
-            // independently of map/replay loading; never resolve through MD5.
-            if (replayUrl && !scoreDetailsRequested && !vipViewerPageJson('json-show') && (!Number.isFinite(score?.replay_views) || !score?.user?.cover?.url)) {
-                scoreDetailsRequested=true;
-                const controller=new AbortController(),abort=()=>controller.abort();
-                events.signal.addEventListener('abort',abort,{once:true});
-                const timer=setTimeout(abort,10000);
-                (async()=>{
-                    try {
-                        const url=new URL(replayUrl);url.pathname=url.pathname.replace(/\/download$/,'');
-                        const response=await fetch(url.href,{credentials:'same-origin',signal:controller.signal});
-                        if (!response.ok || Number(response.headers.get('content-length'))>2000000) return;
-                        const reader=response.body?.getReader();let text='';
-                        if (reader) {
-                            const decoder=new TextDecoder();let length=0;
-                            try {for (;;) {const {done,value}=await reader.read();if(done)break;length+=value.byteLength;if(length>2000000)return;text+=decoder.decode(value,{stream:true});}text+=decoder.decode();}
-                            finally {try {await reader.cancel();}catch (_) {}}
-                        } else {text=await response.text();if(text.length>2000000)return;}
-                        const match=text.match(/<script\b[^>]*\bid=["']json-show["'][^>]*>([\s\S]*?)<\/script>/i);
-                        if (!match) return;
-                        const raw=JSON.parse(match[1]),id=url.pathname.match(/\/scores\/(?:[a-z]+\/)?(\d+)/)?.[1];
-                        if (![raw.id,raw.legacy_score_id].some(value=>String(value)===id) || closed) return;
-                        const details=vipViewerPublicScore(raw);if (!details) return;
-                        const fullUsers=[...users],index=fullUsers.findIndex(user=>user.username.toLowerCase()===details.user?.username.toLowerCase());
-                        if (details.user) {
-                            if(index<0)fullUsers.push(details.user);
-                            else {const existing=fullUsers[index];fullUsers[index]={...details.user,...existing,avatar_url:existing.avatar_url||details.user.avatar_url,cover:{url:existing.cover?.url||details.user.cover?.url}};}
-                        }
-                        frame.contentWindow?.postMessage({type:'vip-viewer:context',users:fullUsers,score:details,map,background,presentation},frameOrigin);
-                    } catch (_) { /* Compact public data remains usable while offline. */ }
-                    finally {clearTimeout(timer);events.signal.removeEventListener('abort',abort);}
-                })();
+            // Share the same score lookup between recovery and optional result details.
+            if (replayUrl && (!options.replayMap || (!vipViewerPageJson('json-show') && (!Number.isFinite(score?.replay_views) || !score?.user?.cover?.url)))) {
+                applyScoreDetails = raw => {
+                    const details=vipViewerPublicScore(raw);if (!details) return;
+                    const fullUsers=[...users],index=fullUsers.findIndex(user=>user.username.toLowerCase()===details.user?.username.toLowerCase());
+                    if (details.user) {
+                        if(index<0)fullUsers.push(details.user);
+                        else {const existing=fullUsers[index];fullUsers[index]={...details.user,...existing,avatar_url:existing.avatar_url||details.user.avatar_url,cover:{url:existing.cover?.url||details.user.cover?.url}};}
+                    }
+                    frame.contentWindow?.postMessage({type:'vip-viewer:context',users:fullUsers,score:details,map,background,presentation},frameOrigin);
+                };
             }
             vipViewerNativeFonts().then(faces=>{if (!closed && faces.length) frame.contentWindow?.postMessage({type:'vip-viewer:fonts',faces},frameOrigin);});
         }
