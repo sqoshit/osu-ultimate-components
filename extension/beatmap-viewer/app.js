@@ -1484,12 +1484,17 @@
       // Resume from the file gesture, before asynchronous worker/network work.
       const context = ensureAudioContext();
       if (context?.state === "suspended") context.resume().catch(() => {});
-      replay = await window.VipReplay.read(await file.arrayBuffer(), operation.signal);
+      const knownMap = mapHint && /^[1-9]\d{0,9}$/.test(String(mapHint.beatmapId || ""));
+      replay = await window.VipReplay.read(await file.arrayBuffer(), operation.signal, knownMap ? mapHint.beatmapId : null);
       if (!isCurrentLoad(operation)) return;
-      if (state.chart?.metadata?.beatmapHash === replay.beatmapHash) {
+      if (knownMap && (!replay.beatmapHash || /^0{32}$/.test(replay.beatmapHash))) {
+        replay.scoreBeatmapId = String(mapHint.beatmapId);
+        const checksum = String(mapHint.checksum || "").toLowerCase();
+        replay.beatmapHash = /^[a-f0-9]{32}$/.test(checksum) && !/^0{32}$/.test(checksum) ? checksum : null;
+      }
+      if (replay.beatmapHash && state.chart?.metadata?.beatmapHash === replay.beatmapHash) {
         attachReplay(replay);
       } else {
-        const knownMap = mapHint && /^[1-9]\d{0,9}$/.test(String(mapHint.beatmapId || ""));
         const knownSet = knownMap && /^[1-9]\d{0,9}$/.test(String(mapHint.setId || "")) ? Number(mapHint.setId) : undefined;
         updateLoading(operation, knownMap ? t("Завантажую мапу зі сторінки результату…") : t("Шукаю точну версію мапи за MD5…"));
         const response = await viewerFetch(knownMap ? "/api/v1/resolve" : "/api/v1/replays/resolve", {
@@ -1514,7 +1519,7 @@
       if (!isAbortError(error) && isCurrentLoad(operation)) {
         // Keep the decoded replay while the user supplies the missing exact map.
         // A malformed replay never replaces the active one.
-        if (replay && !manifest && state.chart?.metadata?.beatmapHash !== replay.beatmapHash) state.pendingReplay = replay;
+        if (replay?.beatmapHash && !manifest && state.chart?.metadata?.beatmapHash !== replay.beatmapHash) state.pendingReplay = replay;
         updateReplayHud();
         showToast(error.message || t("Не вдалося відкрити реплей"));
       }
@@ -1525,7 +1530,11 @@
   }
 
   function validateReplayMap(replay, chart) {
-    if (!chart?.metadata?.beatmapHash || chart.metadata.beatmapHash !== replay.beatmapHash) throw new Error(t("Реплей записаний на іншій версії мапи: MD5 не збігається."));
+    if (replay.beatmapHash) {
+      if (chart?.metadata?.beatmapHash !== replay.beatmapHash) throw new Error(t("Реплей записаний на іншій версії мапи: MD5 не збігається."));
+    } else if (!replay.scoreBeatmapId || String(chart?.metadata?.beatmapId) !== replay.scoreBeatmapId) {
+      throw new Error(t("ID мапи не збігається з результатом."));
+    }
     if (Number(chart.mode) !== replay.mode) throw new Error(t("Конвертовані реплеї поки не підтримуються. Відкрийте реплей рідного режиму мапи."));
     const unsupported = (replay.mods || []).find(mod => ["RD", "TP", "AP", "AT", "SO", "FL", "FI"].includes(mod) || mod === "RX" && replay.mode !== 0);
     if (unsupported) throw new Error(t("Плеєр поки не підтримує мод {mod} у цьому режимі.", {mod:unsupported}));
@@ -1926,7 +1935,10 @@
   function matchingPageScore(replay) {
     const score = viewerPageContext?.score;
     const modern=window.VipReplay.scoring(replay).client==="lazer";
-    if (!score || String(modern?score.id:score.legacy_score_id) !== String(modern?replay.soloScoreId:replay.onlineId) || score.beatmap?.checksum !== replay.beatmapHash
+    const sameMap = score?.beatmap?.checksum && replay.beatmapHash
+      ? String(score.beatmap.checksum).toLowerCase() === replay.beatmapHash
+      : score?.beatmap?.id && String(score.beatmap.id) === String(state.chart?.metadata?.beatmapId);
+    if (!score || !sameMap || String(modern?score.id:score.legacy_score_id) !== String(modern?replay.soloScoreId:replay.onlineId)
       || score.user?.username?.toLowerCase() !== replay.playerName.toLowerCase() || Number(modern?score.total_score:score.legacy_total_score) !== replay.totalScore || Number(score.max_combo) !== replay.maxCombo) return null;
     const normalizeMods = mods => mods.filter(m => (modern || m !== "CL") && !(m === "DT" && mods.includes("NC"))).sort().join(",");
     if (!Array.isArray(score.mods) || normalizeMods(score.mods.map(m => m.acronym)) !== normalizeMods(replay.mods)) return null;
@@ -2678,6 +2690,7 @@
         canvas.dataset.clockSource = "fallback";
       }
 
+      const clockSample = mapTime;
       const finished = mapTime >= state.duration;
       if (finished) mapTime = state.duration;
       const automaticLead = finished ? 0 : presentationLeadMs();
@@ -2687,9 +2700,8 @@
         : displayedMapTime(mapTime, true);
       canvas.dataset.presentationLeadMs = automaticLead.toFixed(2);
       canvas.dataset.audioOffsetMs = String(state.audioOffsetMs);
-      canvas.dataset.audioMapDeltaMs = mediaClockIsRunning()
-        ? (mapTime - currentPlaybackTime(true)).toFixed(2)
-        : "0.00";
+      // Sampling the presentation clock twice also advances its smoothing state twice.
+      canvas.dataset.audioMapDeltaMs = (mapTime - clockSample).toFixed(2);
       if (!audioTimeline?.running && !mediaMusicSession) {
         triggerHitsounds(state.previousMapTime, canonicalTime);
         updateSliderLoops(canonicalTime);
@@ -2751,17 +2763,18 @@
       && (!Number.isFinite(video.duration) || targetSeconds < video.duration);
 
     if (!enabled || !inRange) {
-      video.hidden = true;
+      if (!video.hidden) video.hidden = true;
       if (!video.paused) video.pause();
       return;
     }
 
-    video.hidden = false;
-    video.playbackRate = playbackRate();
+    if (video.hidden) video.hidden = false;
+    const rate = playbackRate();
+    if (video.playbackRate !== rate) video.playbackRate = rate;
     if (video.readyState >= HTMLMediaElement.HAVE_METADATA) {
       const maximum = Number.isFinite(video.duration) ? Math.max(0, video.duration - 0.001) : targetSeconds;
       const target = clamp(targetSeconds, 0, maximum);
-      if (forceSeek || Math.abs(video.currentTime - target) > 0.18) {
+      if (forceSeek || (!video.seeking && Math.abs(video.currentTime - target) > 0.18)) {
         try {
           video.currentTime = target;
         } catch {
@@ -3297,6 +3310,7 @@
     renderCurrentFrame();
   }
 
+  let lastSceneSample = -Infinity;
   function render(time) {
     if (disposed) return;
     const view = state.viewport;
@@ -3304,9 +3318,14 @@
       storyboardRenderer.draw(time, view, state.storyboard, storyboardPassingAt(time));
     }
     if (!gpuRenderer) return;
-    canvas.dataset.viewScale = view.scale.toFixed(4);
-    canvas.dataset.playfieldInsetTop = view.y.toFixed(2);
-    canvas.dataset.playfieldInsetLeft = view.x.toFixed(2);
+    // Snapshot diagnostics separately from gameplay, especially large mania note arrays.
+    const sampleScene = state.paused || time < lastSceneSample || time - lastSceneSample >= 100;
+    if (sampleScene) {
+      lastSceneSample = time;
+      canvas.dataset.viewScale = view.scale.toFixed(4);
+      canvas.dataset.playfieldInsetTop = view.y.toFixed(2);
+      canvas.dataset.playfieldInsetLeft = view.x.toFixed(2);
+    }
     const runtime = currentSkinRuntime();
     const spriteReady = Boolean(runtime?.ready?.());
     const scene = {
@@ -3327,9 +3346,11 @@
     const preempt = state.replayRuntime?.client === "stable" && mode === 0 && rules.stableApproachPreempt ? rules.stableApproachPreempt(difficulty.ar) : rules.approachPreempt(difficulty.ar);
     const effectiveCs = clamp(Number.isFinite(Number(difficulty.cs)) ? Number(difficulty.cs) : 5, 0, 10);
     const radius = state.replayRuntime?.client === "stable" && mode === 0 && rules.stableCircleRadius ? rules.stableCircleRadius(effectiveCs) : rules.circleRadius(effectiveCs);
-    canvas.dataset.circleRadius = radius.toFixed(3);
-    canvas.dataset.effectiveCs = effectiveCs.toFixed(3);
-    canvas.dataset.sliderOuterWidth = (radius * 2).toFixed(3);
+    if (sampleScene) {
+      canvas.dataset.circleRadius = radius.toFixed(3);
+      canvas.dataset.effectiveCs = effectiveCs.toFixed(3);
+      canvas.dataset.sliderOuterWidth = (radius * 2).toFixed(3);
+    }
     const skin = skinDefinitions[state.skin] || skinDefinitions.aristia;
     queueMapPreviewPp(time);
     updateReplayProgress(time);
@@ -3338,7 +3359,7 @@
       const details = rulesetViewer.render(scene, state.chart, time, { mods: state.mods, ar: difficulty.ar, cs: difficulty.cs, skinRuntime: runtime, skinConfig: runtime?.config, maniaScrollSpeed: state.maniaScrollSpeed, playbackRate: modClockRate(), replay: state.replayRuntime }, rules);
       if (state.replayRuntime) { const sample = state.replayRuntime.sample(time); updateReplayKeyState(mode === 3 ? sample?.columns : sample?.buttons); canvas.dataset.replayButtons = String(mode === 3 ? sample?.columns || 0 : sample?.buttons || 0); }
       drawReplayJudgements(scene, time, mode, radius);
-      canvas.dataset.rulesetDetails = JSON.stringify(details);
+      if (sampleScene) canvas.dataset.rulesetDetails = JSON.stringify(details);
       canvas.dataset.primitiveCount = String(scene.primitives.length);
       submitScene(scene);
       return;
@@ -3377,7 +3398,11 @@
     drawReplayJudgements(scene, time, mode, radius);
     if (state.replay) drawReplayCursor(scene, time, skin);
     else if (state.autoCursor) drawAutoplayCursor(scene, objects, time, preempt, radius, skin);
-    canvas.dataset.reverseArrowCount = String(scene.primitives.filter((primitive) => primitive.name === "reverseArrow").length);
+    if (sampleScene) {
+      let arrows = 0;
+      for (const primitive of scene.primitives) if (primitive.name === "reverseArrow") arrows++;
+      canvas.dataset.reverseArrowCount = String(arrows);
+    }
     canvas.dataset.primitiveCount = String(scene.primitives.length);
     submitScene(scene);
   }
@@ -4986,13 +5011,14 @@
     ensureTimingTimeVisible(time);
     const timing = timingStateAt(time);
     const rate = playbackRate();
-    $("#currentBpmValue").textContent = formatBpm(timing.bpm * rate);
-    $("#currentSvValue").textContent = timing.sliderVelocity.toFixed(2);
-    $("#currentSnapValue").textContent = currentSnapAt(time, timing);
+    const bpm = formatBpm(timing.bpm * rate);
+    setTimingText("#currentBpmValue", bpm);
+    setTimingText("#currentSvValue", timing.sliderVelocity.toFixed(2));
+    setTimingText("#currentSnapValue", currentSnapAt(time, timing));
     const firstRed = (state.chart.timingPoints || []).find((point) => point.uninherited && Number(point.beatLength) > 0);
     const offset = Math.round(Number(firstRed?.time) || 0);
-    $("#mapTimingOffsetValue").textContent = offset > 0 ? `+${offset}` : String(offset);
-    $("#bpmValue").textContent = formatBpm(timing.bpm * rate);
+    setTimingText("#mapTimingOffsetValue", offset > 0 ? `+${offset}` : String(offset));
+    setTimingText("#bpmValue", bpm);
     const view = timingWindow();
     const progressRatio = clamp((Number(time) - view.start) / view.duration, 0, 1);
     const track = $("#timingRailTrack");
@@ -5004,6 +5030,11 @@
       "aria-label",
       `${formatBpm(timing.bpm * rate)} BPM, ${timing.sliderVelocity.toFixed(2)}x slider velocity, ${currentSnapAt(time, timing)} snap`,
     );
+  }
+
+  function setTimingText(selector, value) {
+    const element = $(selector);
+    if (element.textContent !== value) element.textContent = value;
   }
 
   function updateTimelineBounds() {

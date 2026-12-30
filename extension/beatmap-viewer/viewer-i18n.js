@@ -201,6 +201,7 @@
   "Некоректний рядок .osr": "Invalid .osr string",
   "Завеликий рядок .osr": "Oversized .osr string",
   "Невідомий режим реплею": "Unknown replay mode",
+  "ID мапи не збігається з результатом.": "Beatmap ID does not match the score.",
   "У реплеї немає коректного MD5 мапи": "Replay does not contain a valid beatmap MD5",
   "Порожні стиснуті дані .osr": "Empty compressed .osr data",
   "Обрізані дані LZMA": "Truncated LZMA data",
